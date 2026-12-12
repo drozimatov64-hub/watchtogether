@@ -49,3 +49,16 @@ test.describe("route protection", () => {
     expect(res.ok()).toBeTruthy();
   });
 });
+
+test.describe("installable app (PWA)", () => {
+  test("manifest, service worker and icons are public and valid", async ({ request }) => {
+    const m = await request.get("/manifest.webmanifest");
+    expect(m.ok()).toBeTruthy();
+    const manifest = await m.json();
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.icons.some((i: { sizes: string }) => i.sizes === "512x512")).toBeTruthy();
+    expect((await request.get("/sw.js")).ok()).toBeTruthy();
+    expect((await request.get("/offline.html")).ok()).toBeTruthy();
+    for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBeTruthy();
+  });
+});

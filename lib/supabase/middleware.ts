@@ -5,7 +5,7 @@ const PUBLIC_PATHS = ["/", "/features", "/about", "/login", "/register", "/forgo
 const GUEST_ONLY = ["/login", "/register", "/forgot-password"];
 
 function isPublic(pathname: string) {
-  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/_next") || pathname.startsWith("/api/health") || pathname.startsWith("/api/livekit");
+  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/_next") || pathname === "/manifest.webmanifest" || pathname === "/sw.js" || pathname === "/offline.html" || pathname === "/icon.svg" || pathname.startsWith("/icons/") || pathname.startsWith("/api/health") || pathname.startsWith("/api/livekit");
 }
 
 /** Refreshes the session cookie and redirects unauthenticated users away from protected routes. */
