@@ -1,0 +1,120 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Clock, DoorOpen, Home, LogOut, Settings, User, Users, Wifi, WifiOff } from "lucide-react";
+import { signOutAction } from "@/app/actions/auth";
+import { Avatar } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { usePresence } from "@/components/providers/presence";
+import { cn } from "@/lib/utils";
+import { Logo } from "./logo";
+import { NotificationBell } from "./notification-bell";
+
+const NAV = [
+  { href: "/dashboard", label: "Dashboard", icon: Home },
+  { href: "/rooms", label: "Rooms", icon: DoorOpen },
+  { href: "/friends", label: "Friends", icon: Users },
+  { href: "/history", label: "History", icon: Clock },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
+export interface ShellUser {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  unread: number;
+}
+
+export function AppShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { connection } = usePresence();
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[232px_1fr]">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface/60 p-4 md:flex">
+        <div className="px-2 py-1.5">
+          <Logo href="/dashboard" />
+        </div>
+        <nav aria-label="Primary" className="mt-8 flex flex-1 flex-col gap-1">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={isActive(n.href) ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                isActive(n.href) ? "bg-accent-soft text-fg" : "text-muted hover:bg-white/5 hover:text-fg",
+              )}
+            >
+              <n.icon className={cn("h-[18px] w-[18px]", isActive(n.href) && "text-[#A78BFA]")} aria-hidden />
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2 px-3 pb-2 text-xs text-muted" role="status">
+          {connection === "online" ? <Wifi className="h-3.5 w-3.5 text-success" aria-hidden /> : <WifiOff className="h-3.5 w-3.5 text-warn" aria-hidden />}
+          {connection === "online" ? "Live" : connection === "connecting" ? "Connecting…" : "Reconnecting…"}
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-col pb-20 md:pb-0">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-bg/80 px-4 backdrop-blur-xl sm:px-8">
+          <div className="md:hidden">
+            <Logo href="/dashboard" />
+          </div>
+          <div className="hidden md:block" />
+          <div className="flex items-center gap-1.5">
+            <NotificationBell userId={user.id} initialUnread={user.unread} />
+            <DropdownMenu>
+              <DropdownMenuTrigger className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Account menu">
+                <Avatar name={user.displayName} src={user.avatarUrl} size={34} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>@{user.username}</DropdownMenuLabel>
+                <DropdownMenuItem asChild>
+                  <Link href={`/profile/${user.username}`}>
+                    <User className="h-4 w-4" /> Profile
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/settings">
+                    <Settings className="h-4 w-4" /> Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <form action={signOutAction}>
+                  <DropdownMenuItem asChild danger>
+                    <button type="submit" className="w-full">
+                      <LogOut className="h-4 w-4" /> Sign out
+                    </button>
+                  </DropdownMenuItem>
+                </form>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+        <main id="content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8">
+          {children}
+        </main>
+      </div>
+
+      {/* Mobile bottom nav */}
+      <nav aria-label="Primary" className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-bg/90 backdrop-blur-xl md:hidden">
+        {NAV.map((n) => (
+          <Link
+            key={n.href}
+            href={n.href}
+            aria-current={isActive(n.href) ? "page" : undefined}
+            className={cn("flex flex-col items-center gap-1 py-2.5 text-[10.5px]", isActive(n.href) ? "text-fg" : "text-muted")}
+          >
+            <n.icon className={cn("h-5 w-5", isActive(n.href) && "text-[#A78BFA]")} aria-hidden />
+            {n.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

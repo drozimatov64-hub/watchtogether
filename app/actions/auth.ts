@@ -1,0 +1,87 @@
+"use server";
+import { redirect } from "next/navigation";
+import { supabaseServer } from "@/lib/supabase/server";
+import { adminConfigured, supabaseAdmin } from "@/lib/supabase/admin";
+import { appUrl } from "@/lib/utils";
+import { emailSchema, loginSchema, passwordSchema, registerSchema, safeNext, zodFieldErrors, type FormState } from "@/lib/validation";
+
+export async function signInAction(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = loginSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
+  if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) {
+    if (/confirm/i.test(error.message)) return { error: "Please verify your email first. Check your inbox for the confirmation link." };
+    return { error: "Incorrect email or password." };
+  }
+  redirect(safeNext(String(formData.get("next") ?? "")));
+}
+
+export async function signUpAction(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = registerSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+    username: formData.get("username"),
+    displayName: formData.get("displayName"),
+  });
+  if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
+  const { email, password, username, displayName } = parsed.data;
+
+  if (adminConfigured()) {
+    const { data } = await supabaseAdmin().from("profiles").select("id").ilike("username", username).maybeSingle();
+    if (data) return { fieldErrors: { username: "That username is taken" } };
+  }
+
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${appUrl()}/auth/callback?next=/dashboard`, data: { username, display_name: displayName } },
+  });
+  if (error) {
+    if (/registered|already/i.test(error.message)) return { error: "An account with this email already exists. Try signing in." };
+    if (/password/i.test(error.message)) return { fieldErrors: { password: error.message } };
+    return { error: "We couldn't create your account. Please try again." };
+  }
+  // With email confirmation enabled there is no session yet.
+  if (!data.session) {
+    return { ok: true, message: "Check your inbox. We sent you a link to verify your email and finish signing up." };
+  }
+  redirect("/dashboard");
+}
+
+export async function signOutAction() {
+  const supabase = await supabaseServer();
+  await supabase.auth.signOut();
+  redirect("/");
+}
+
+export async function requestPasswordResetAction(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = emailSchema.safeParse(formData.get("email"));
+  if (!parsed.success) return { fieldErrors: { email: "Enter a valid email address" } };
+  const supabase = await supabaseServer();
+  await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${appUrl()}/auth/callback?next=/reset-password` });
+  // Same response whether or not the account exists (no account enumeration).
+  return { ok: true, message: "If an account exists for that email, a reset link is on its way." };
+}
+
+export async function updatePasswordAction(_: FormState, formData: FormData): Promise<FormState> {
+  const password = passwordSchema.safeParse(formData.get("password"));
+  if (!password.success) return { fieldErrors: { password: password.error.issues[0].message } };
+  if (formData.get("password") !== formData.get("confirm")) return { fieldErrors: { confirm: "Passwords don't match" } };
+  const supabase = await supabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Your reset link has expired. Request a new one." };
+  const { error } = await supabase.auth.updateUser({ password: password.data });
+  if (error) return { error: error.message };
+  return { ok: true, message: "Password updated.", redirectTo: "/dashboard" };
+}
+
+export async function signOutEverywhereAction(): Promise<FormState> {
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.signOut({ scope: "global" });
+  if (error) return { error: "Couldn't sign out of other devices." };
+  redirect("/login");
+}
