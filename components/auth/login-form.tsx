@@ -16,7 +16,7 @@ export function LoginForm({ next }: { next?: string }) {
           {state.error}
         </p>
       )}
-      <Field id="email" label="Email" type="email" autoComplete="email" required error={state.fieldErrors?.email} placeholder="you@example.com" />
+      <Field id="identifier" label="Email or username" type="text" autoComplete="username" autoCapitalize="none" required error={state.fieldErrors?.identifier} placeholder="you@example.com or username" />
       <div>
         <Field id="password" label="Password" type="password" autoComplete="current-password" required error={state.fieldErrors?.password} />
         <div className="mt-2 text-right">

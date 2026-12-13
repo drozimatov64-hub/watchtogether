@@ -6,13 +6,28 @@ import { appUrl } from "@/lib/utils";
 import { emailSchema, loginSchema, passwordSchema, registerSchema, safeNext, zodFieldErrors, type FormState } from "@/lib/validation";
 
 export async function signInAction(_: FormState, formData: FormData): Promise<FormState> {
-  const parsed = loginSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
+  const parsed = loginSchema.safeParse({ identifier: formData.get("identifier"), password: formData.get("password") });
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
+  const { identifier, password } = parsed.data;
+
+  // Accept either an email or a username. A username is resolved to its email on the server;
+  // unknown usernames get the same generic error as a wrong password (no account enumeration).
+  let email = identifier;
+  if (!identifier.includes("@")) {
+    if (!/^[a-z0-9_]{3,20}$/.test(identifier) || !adminConfigured()) return { error: "Incorrect email, username or password." };
+    const admin = supabaseAdmin();
+    const { data: profile } = await admin.from("profiles").select("id").eq("username", identifier).maybeSingle();
+    if (!profile) return { error: "Incorrect email, username or password." };
+    const { data: userData } = await admin.auth.admin.getUserById(profile.id);
+    if (!userData?.user?.email) return { error: "Incorrect email, username or password." };
+    email = userData.user.email;
+  }
+
   const supabase = await supabaseServer();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     if (/confirm/i.test(error.message)) return { error: "Please verify your email first. Check your inbox for the confirmation link." };
-    return { error: "Incorrect email or password." };
+    return { error: "Incorrect email, username or password." };
   }
   redirect(safeNext(String(formData.get("next") ?? "")));
 }

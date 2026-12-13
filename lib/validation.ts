@@ -13,7 +13,10 @@ export const usernameSchema = z
   .regex(/^[a-z0-9_]{3,20}$/, "3-20 characters: lowercase letters, numbers or underscores");
 export const displayNameSchema = z.string().trim().min(1, "Required").max(50, "Max 50 characters");
 
-export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1, "Enter your password").max(72) });
+export const loginSchema = z.object({
+  identifier: z.string().trim().toLowerCase().min(1, "Enter your email or username").max(254),
+  password: z.string().min(1, "Enter your password").max(72),
+});
 export const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
