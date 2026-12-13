@@ -32,9 +32,9 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[232px_1fr]">
+    <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface/60 p-4 md:flex">
+      <aside className="glass sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-3xl p-4 md:flex">
         <div className="px-2 py-1.5">
           <Logo href="/dashboard" />
         </div>
@@ -45,11 +45,11 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
               href={n.href}
               aria-current={isActive(n.href) ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                isActive(n.href) ? "bg-accent-soft text-fg" : "text-muted hover:bg-white/5 hover:text-fg",
+                "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                isActive(n.href) ? "bg-white/15 text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_18px_-8px_rgba(0,0,0,0.6)]" : "text-muted hover:bg-white/8 hover:text-fg",
               )}
             >
-              <n.icon className={cn("h-[18px] w-[18px]", isActive(n.href) && "text-[#A78BFA]")} aria-hidden />
+              <n.icon className={cn("h-[18px] w-[18px]", isActive(n.href) && "text-accent-light")} aria-hidden />
               {n.label}
             </Link>
           ))}
@@ -60,8 +60,8 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col pb-20 md:pb-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-bg/80 px-4 backdrop-blur-xl sm:px-8">
+      <div className="flex min-w-0 flex-col pb-28 md:pb-0">
+        <header className="glass-bar sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-8">
           <div className="md:hidden">
             <Logo href="/dashboard" />
           </div>
@@ -101,20 +101,25 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         </main>
       </div>
 
-      {/* Mobile bottom nav */}
-      <nav aria-label="Primary" className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-bg/90 backdrop-blur-xl md:hidden">
-        {NAV.map((n) => (
-          <Link
-            key={n.href}
-            href={n.href}
-            aria-current={isActive(n.href) ? "page" : undefined}
-            className={cn("flex flex-col items-center gap-1 py-2.5 text-[10.5px]", isActive(n.href) ? "text-fg" : "text-muted")}
-          >
-            <n.icon className={cn("h-5 w-5", isActive(n.href) && "text-[#A78BFA]")} aria-hidden />
-            {n.label}
-          </Link>
-        ))}
-      </nav>
+      {/* Mobile floating tab bar, iOS style */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] md:hidden">
+        <nav aria-label="Primary" className="glass-pill pointer-events-auto grid w-full max-w-md grid-cols-5 rounded-[28px] p-1.5">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={isActive(n.href) ? "page" : undefined}
+              className={cn(
+                "flex flex-col items-center gap-0.5 rounded-[22px] py-2 text-[10.5px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                isActive(n.href) ? "bg-white/20 text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]" : "text-muted",
+              )}
+            >
+              <n.icon className={cn("h-[21px] w-[21px]", isActive(n.href) && "text-accent-light")} aria-hidden />
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </div>
   );
 }

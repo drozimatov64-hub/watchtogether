@@ -5,10 +5,10 @@ export function Toaster() {
   return (
     <Sonner
       theme="dark"
-      position="bottom-right"
+      position="top-center"
       toastOptions={{
         classNames: {
-          toast: "!bg-card !border !border-line !text-fg !rounded-xl !shadow-xl",
+          toast: "glass-strong !text-fg !rounded-2xl",
           description: "!text-muted",
         },
       }}

@@ -56,8 +56,8 @@ export function RoomPreview() {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_120px_-30px_rgba(139,92,246,0.35)]">
-      <div className="flex items-center justify-between border-b border-line bg-card/60 px-4 py-2.5">
+    <div className="glass overflow-hidden rounded-3xl shadow-[0_30px_120px_-30px_rgba(139,123,255,0.5)]">
+      <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <span className="flex gap-1.5" aria-hidden>
             <i className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
@@ -155,7 +155,7 @@ export function RoomPreview() {
               placeholder="Try the chat…"
               aria-label="Preview chat message"
               maxLength={120}
-              className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-card px-3 text-[13px] focus-visible:border-accent focus-visible:outline-none"
+              className="h-9 min-w-0 flex-1 rounded-full border border-white/15 bg-white/[0.07] px-3.5 text-[13px] focus-visible:border-accent focus-visible:outline-none"
             />
             <button aria-label="Send" className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent-hover">
               <Send className="h-4 w-4" />

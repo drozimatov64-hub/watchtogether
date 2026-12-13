@@ -19,7 +19,7 @@ export default function HomePage() {
             <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-6xl sm:leading-[1.05]">
               Different places.
               <br />
-              <span className="bg-gradient-to-r from-[#C4B5FD] to-[#8B5CF6] bg-clip-text text-transparent">One screen. Together.</span>
+              <span className="bg-gradient-to-r from-[#D2CAFF] to-[#8B7BFF] bg-clip-text text-transparent">One screen. Together.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-pretty text-base text-muted sm:text-lg">
               Watch videos in sync with the people you care about, chat live, talk over voice and react in the moment. No installs, just a link.
@@ -45,8 +45,8 @@ export default function HomePage() {
         <SectionHead eyebrow="Features" title="Everything a watch party needs" body="Built around one idea: nobody should have to count down “3, 2, 1, play” ever again." />
         <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f, i) => (
-            <Reveal key={f.title} delay={(i % 4) * 0.05} className="bg-card p-6 transition-colors hover:bg-[#1c1c20]">
-              <f.icon className="h-5 w-5 text-[#A78BFA]" aria-hidden />
+            <Reveal key={f.title} delay={(i % 4) * 0.05} className="bg-card p-6 transition-colors hover:bg-[#1B1F36]">
+              <f.icon className="h-5 w-5 text-[#B8ADFF]" aria-hidden />
               <h3 className="mt-4 text-[15px] font-semibold">{f.title}</h3>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">{f.body}</p>
             </Reveal>
@@ -61,7 +61,7 @@ export default function HomePage() {
           <ol className="mt-14 grid gap-6 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <Reveal as="li" key={s.n} delay={i * 0.08} className="rounded-2xl border border-line bg-card p-6">
-                <span className="font-mono text-xs text-[#A78BFA]">{s.n}</span>
+                <span className="font-mono text-xs text-[#B8ADFF]">{s.n}</span>
                 <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
                 <p className="mt-2 text-sm text-muted">{s.body}</p>
               </Reveal>
@@ -114,7 +114,7 @@ export default function HomePage() {
             <div className="mt-14 grid gap-6 md:grid-cols-3">
               {TESTIMONIALS.map((t) => (
                 <figure key={t.name} className="rounded-2xl border border-line bg-card p-6">
-                  <Quote className="h-5 w-5 text-[#A78BFA]" aria-hidden />
+                  <Quote className="h-5 w-5 text-[#B8ADFF]" aria-hidden />
                   <blockquote className="mt-4 text-sm leading-relaxed">{t.quote}</blockquote>
                   <figcaption className="mt-5 text-[13px] text-muted">
                     {t.name}, {t.role}
@@ -126,7 +126,7 @@ export default function HomePage() {
             <div className="mt-14 grid gap-6 md:grid-cols-3">
               {USE_CASES.map((u, i) => (
                 <Reveal key={u.title} delay={i * 0.08} className="rounded-2xl border border-line bg-card p-6">
-                  <u.icon className="h-5 w-5 text-[#A78BFA]" aria-hidden />
+                  <u.icon className="h-5 w-5 text-[#B8ADFF]" aria-hidden />
                   <h3 className="mt-4 text-[15px] font-semibold">{u.title}</h3>
                   <p className="mt-2 text-sm text-muted">{u.body}</p>
                 </Reveal>
@@ -169,7 +169,7 @@ export default function HomePage() {
 function SectionHead({ eyebrow, title, body }: { eyebrow: string; title: string; body?: string }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#A78BFA]">{eyebrow}</p>
+      <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#B8ADFF]">{eyebrow}</p>
       <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
       {body && <p className="mt-4 text-pretty text-muted">{body}</p>}
     </div>

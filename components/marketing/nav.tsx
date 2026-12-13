@@ -17,12 +17,12 @@ export async function MarketingNav() {
     data: { user },
   } = await supabase.auth.getUser();
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl">
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+    <header className="sticky top-3 z-40 px-3">
+      <nav aria-label="Main" className="glass-pill mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full pl-5 pr-2.5">
         <Logo />
         <div className="hidden items-center gap-1 md:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:text-fg">
+            <Link key={l.href} href={l.href} className="rounded-full px-3.5 py-2 text-sm text-muted transition-colors hover:bg-white/10 hover:text-fg">
               {l.label}
             </Link>
           ))}
@@ -46,14 +46,14 @@ export async function MarketingNav() {
             <summary className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "list-none [&::-webkit-details-marker]:hidden")} aria-label="Menu">
               <Menu className="h-5 w-5" />
             </summary>
-            <div className="absolute right-0 mt-2 w-48 rounded-xl border border-line bg-card p-1 shadow-xl">
+            <div className="glass-strong absolute right-0 mt-3 w-52 rounded-2xl p-1.5">
               {links.map((l) => (
-                <Link key={l.href} href={l.href} className="block rounded-lg px-3 py-2 text-sm hover:bg-white/5">
+                <Link key={l.href} href={l.href} className="block rounded-xl px-3 py-2 text-sm hover:bg-white/10">
                   {l.label}
                 </Link>
               ))}
               {!user && (
-                <Link href="/login" className="block rounded-lg px-3 py-2 text-sm hover:bg-white/5">
+                <Link href="/login" className="block rounded-xl px-3 py-2 text-sm hover:bg-white/10">
                   Sign in
                 </Link>
               )}

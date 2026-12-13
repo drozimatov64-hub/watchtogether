@@ -26,7 +26,7 @@ export function RoomCard({ room, href, cta = "Join", className }: { room: RoomCa
   return (
     <Link
       href={href ?? `/join/${room.code}`}
-      className={cn("group block overflow-hidden rounded-2xl border border-line bg-card transition-all hover:-translate-y-0.5 hover:border-[#3f3f46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", className)}
+      className={cn("group block overflow-hidden rounded-2xl border border-line bg-card transition-all hover:-translate-y-0.5 hover:border-[#3A3F5E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", className)}
     >
       <div className={cn("relative aspect-[16/8] bg-gradient-to-br", g)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -51,7 +51,7 @@ export function RoomCard({ room, href, cta = "Join", className }: { room: RoomCa
           </span>
         </div>
         {room.description ? <p className="mt-1 line-clamp-1 text-[13px] text-muted">{room.description}</p> : room.hostName ? <p className="mt-1 text-[13px] text-muted">Hosted by {room.hostName}</p> : null}
-        <p className="mt-3 text-[13px] font-medium text-[#A78BFA] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+        <p className="mt-3 text-[13px] font-medium text-[#B8ADFF] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
           {full ? "Room is full" : `${cta} →`}
         </p>
       </div>

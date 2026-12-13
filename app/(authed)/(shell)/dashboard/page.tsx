@@ -70,7 +70,7 @@ export default async function DashboardPage() {
         <Card className="mb-6 border-accent/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-[#A78BFA]" aria-hidden /> Invitations
+              <Mail className="h-4 w-4 text-[#B8ADFF]" aria-hidden /> Invitations
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-2">

@@ -135,7 +135,7 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
   const VolIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
-    <div ref={containerRef} className={cn("group/stage relative overflow-hidden bg-black", fullscreen ? "h-screen w-screen" : "aspect-video w-full rounded-2xl border border-line")}>
+    <div ref={containerRef} className={cn("group/stage relative overflow-hidden bg-black", fullscreen ? "h-screen w-screen" : "aspect-video w-full rounded-3xl border border-white/10 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]")}>
       {/* player */}
       <div className="absolute inset-0">
         {source === "youtube" && playback?.videoId && !error && <YouTubePlayer key={videoKey} videoId={playback.videoId} events={events} volume={volume} muted={muted} />}
@@ -198,7 +198,7 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
 
       {/* controls */}
       {source !== "none" && (
-        <div className={cn("absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-4 pb-3 pt-10 transition-opacity", "opacity-100 md:opacity-0 md:group-hover/stage:opacity-100 md:group-focus-within/stage:opacity-100", fullscreen && "md:opacity-100")}>
+        <div className={cn("glass-pill absolute inset-x-3 bottom-3 z-20 rounded-[24px] px-4 pb-3 pt-3 transition-opacity [background:linear-gradient(180deg,rgba(255,255,255,0.14),rgba(20,22,44,0.55))]", "opacity-100 md:opacity-0 md:group-hover/stage:opacity-100 md:group-focus-within/stage:opacity-100", fullscreen && "md:opacity-100")}>
           {title && (
             <p className="mb-2 truncate text-[13px] font-medium text-white/90">
               {title} <span className="ml-1 text-xs font-normal text-white/50">· {sourceLabel(source)}</span>

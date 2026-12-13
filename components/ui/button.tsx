@@ -4,15 +4,15 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-white hover:bg-accent-hover shadow-[0_1px_0_rgba(255,255,255,0.15)_inset]",
-        secondary: "bg-card text-fg border border-line hover:bg-[#202024] hover:border-[#3f3f46]",
-        ghost: "text-muted hover:text-fg hover:bg-white/5",
-        outline: "border border-line text-fg hover:bg-white/5",
-        danger: "bg-danger/10 text-danger border border-danger/30 hover:bg-danger/20",
+        primary: "bg-accent text-white hover:bg-accent-hover shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_8px_24px_-8px_rgba(139,123,255,0.7)]",
+        secondary: "glass text-fg hover:bg-white/10",
+        ghost: "text-muted hover:text-fg hover:bg-white/10",
+        outline: "border border-white/20 text-fg hover:bg-white/10",
+        danger: "bg-danger/15 text-danger border border-danger/30 backdrop-blur hover:bg-danger/25",
       },
       size: {
         sm: "h-8 px-3 text-[13px]",

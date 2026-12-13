@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "WatchTogether", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#09090B", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#070812", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

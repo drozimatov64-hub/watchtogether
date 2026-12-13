@@ -81,9 +81,9 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
   const host = members.get(room.hostId);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-bg">
+    <div className="flex min-h-[100dvh] flex-col">
       {/* top bar */}
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-bg/90 px-3 backdrop-blur sm:gap-3 sm:px-5">
+      <header className="glass-bar sticky top-0 z-40 flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-5">
         <Button size="iconSm" variant="ghost" onClick={() => setLeaveOpen(true)} aria-label="Leave room">
           <ArrowLeft className="h-4 w-4" />
         </Button>
@@ -147,7 +147,7 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
         </main>
 
         {/* sidebar */}
-        <aside className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl border border-line bg-card lg:sticky lg:top-[4.5rem] lg:h-[calc(100dvh-6rem)]">
+        <aside className="flex min-h-[420px] flex-col overflow-hidden glass rounded-3xl lg:sticky lg:top-[4.5rem] lg:h-[calc(100dvh-6rem)]">
           <Tabs defaultValue="chat" className="flex min-h-0 flex-1 flex-col">
             <TabsList className="m-2 grid grid-cols-4">
               <TabsTrigger value="chat" aria-label="Chat">

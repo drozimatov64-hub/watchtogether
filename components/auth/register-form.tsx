@@ -11,7 +11,7 @@ export function RegisterForm() {
   if (state.ok) {
     return (
       <div className="py-4 text-center" role="status">
-        <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-[#C4B5FD]">
+        <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-[#D2CAFF]">
           <MailCheck className="h-6 w-6" aria-hidden />
         </span>
         <p className="font-medium">Verify your email</p>

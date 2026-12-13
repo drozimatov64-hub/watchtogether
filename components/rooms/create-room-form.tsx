@@ -105,10 +105,10 @@ export function CreateRoomForm() {
               onClick={() => setVisibility(value)}
               className={cn(
                 "rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                visibility === value ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-[#3f3f46]",
+                visibility === value ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-[#3A3F5E]",
               )}
             >
-              <Icon className="h-4 w-4 text-[#A78BFA]" aria-hidden />
+              <Icon className="h-4 w-4 text-[#B8ADFF]" aria-hidden />
               <p className="mt-2 text-sm font-medium">{title}</p>
               <p className="mt-1 text-[13px] text-muted">{body}</p>
             </button>

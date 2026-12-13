@@ -28,7 +28,7 @@ export default function FeaturesPage() {
         <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f) => (
             <div key={f.title} className="rounded-2xl border border-line bg-card p-6">
-              <f.icon className="h-5 w-5 text-[#A78BFA]" aria-hidden />
+              <f.icon className="h-5 w-5 text-[#B8ADFF]" aria-hidden />
               <h2 className="mt-4 text-[15px] font-semibold">{f.title}</h2>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">{f.body}</p>
             </div>

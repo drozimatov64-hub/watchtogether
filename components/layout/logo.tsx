@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("h-7 w-7", className)} aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#8B5CF6" />
+      <rect width="32" height="32" rx="9" fill="#8B7BFF" />
       <path d="M13 9.5v13l10-6.5z" fill="#fff" />
     </svg>
   );

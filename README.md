@@ -97,7 +97,7 @@ Create a free project at livekit.io, then set the three LiveKit variables. The s
 You need **two** services, because Socket.IO needs a long-lived Node process (serverless functions can't hold WebSockets):
 
 1. **Realtime service → Railway** (or Fly, Render, any container host)
-   * New project → deploy this repo. `railway.json` + `Dockerfile.realtime` are already set up; health check is `/health`.
+   * New project → deploy this repo. Set the service's Dockerfile path to `Dockerfile.realtime` and its health check to `/health` (there is deliberately no root `railway.json`, so a second Railway service can build the web app from the same repo).
    * Variables: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ALLOWED_ORIGINS=https://your-web-domain`, optional LiveKit vars (for server-side voice mute/remove).
    * Generate a public domain and copy it (e.g. `https://watchtogether-rt.up.railway.app`).
 2. **Web app → Vercel** (or Netlify with the Next.js runtime, or a second Railway service with `npm run build` / `npm start`)

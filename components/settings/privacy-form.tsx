@@ -52,7 +52,7 @@ export function PrivacyForm({ showOnlineStatus, allowFriendRequests, profileVisi
               }}
               className={cn(
                 "rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                visibility === value ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-[#3f3f46]",
+                visibility === value ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-[#3A3F5E]",
               )}
             >
               <p className="text-sm font-medium">{title}</p>

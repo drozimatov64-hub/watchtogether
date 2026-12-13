@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { cn, initials } from "@/lib/utils";
 
-const PALETTE = ["#7C3AED", "#2563EB", "#0891B2", "#059669", "#D97706", "#DB2777", "#4F46E5", "#0D9488"];
+const PALETTE = ["#7765F5", "#2563EB", "#0891B2", "#059669", "#D97706", "#DB2777", "#4F46E5", "#0D9488"];
 function colorFor(seed: string) {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;

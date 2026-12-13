@@ -103,7 +103,7 @@ export function InviteDialog({ open, onOpenChange, roomId, code, roomName }: { o
                               return n;
                             })
                           }
-                          className="h-4 w-4 accent-[#8B5CF6]"
+                          className="h-4 w-4 accent-[#8B7BFF]"
                         />
                         <Avatar name={f.display_name} src={f.avatar_url} size={30} online={online.has(f.id)} />
                         <span className="min-w-0 flex-1 truncate text-sm">{f.display_name}</span>
