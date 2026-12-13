@@ -4,7 +4,21 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { adminConfigured, supabaseAdmin } from "@/lib/supabase/admin";
 import { headers } from "next/headers";
 import { appUrl } from "@/lib/utils";
+import { RateLimiter } from "@/lib/shared/rateLimit";
 import { emailSchema, loginSchema, passwordSchema, registerSchema, safeNext, zodFieldErrors, type FormState } from "@/lib/validation";
+
+// Brute-force / email-spam limits (in-memory, per server instance). Supabase enforces its own limits too.
+const loginIpLimiter = new RateLimiter(10, 10 / 600);
+const loginIdLimiter = new RateLimiter(5, 5 / 900);
+const signupLimiter = new RateLimiter(5, 5 / 3600);
+const resetIpLimiter = new RateLimiter(4, 4 / 3600);
+const resetEmailLimiter = new RateLimiter(2, 2 / 3600);
+const TOO_MANY = "Too many attempts. Wait a moment and try again.";
+
+async function clientIp(): Promise<string> {
+  const h = await headers();
+  return (h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "unknown").trim();
+}
 
 // Origin of the site the user is actually on (Railway sets x-forwarded-*), so confirmation and
 // reset links never depend on a build-time env var that may still say localhost.
@@ -24,6 +38,8 @@ export async function signInAction(_: FormState, formData: FormData): Promise<Fo
   const parsed = loginSchema.safeParse({ identifier: formData.get("identifier"), password: formData.get("password") });
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
   const { identifier, password } = parsed.data;
+  const ip = await clientIp();
+  if (!loginIpLimiter.take(ip) || !loginIdLimiter.take(identifier.toLowerCase())) return { error: TOO_MANY };
 
   // Accept either an email or a username. A username is resolved to its email on the server;
   // unknown usernames get the same generic error as a wrong password (no account enumeration).
@@ -44,6 +60,7 @@ export async function signInAction(_: FormState, formData: FormData): Promise<Fo
     if (/confirm/i.test(error.message)) return { error: "Please verify your email first. Check your inbox for the confirmation link." };
     return { error: "Incorrect email, username or password." };
   }
+  loginIdLimiter.clear(identifier.toLowerCase());
   redirect(safeNext(String(formData.get("next") ?? "")));
 }
 
@@ -56,6 +73,7 @@ export async function signUpAction(_: FormState, formData: FormData): Promise<Fo
   });
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
   const { email, password, username, displayName } = parsed.data;
+  if (!signupLimiter.take(await clientIp())) return { error: TOO_MANY };
 
   if (adminConfigured()) {
     const { data } = await supabaseAdmin().from("profiles").select("id").ilike("username", username).maybeSingle();
@@ -89,6 +107,7 @@ export async function signOutAction() {
 export async function requestPasswordResetAction(_: FormState, formData: FormData): Promise<FormState> {
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return { fieldErrors: { email: "Enter a valid email address" } };
+  if (!resetIpLimiter.take(await clientIp()) || !resetEmailLimiter.take(parsed.data.toLowerCase())) return { error: TOO_MANY };
   const supabase = await supabaseServer();
   await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password` });
   // Same response whether or not the account exists (no account enumeration).

@@ -14,7 +14,7 @@ export default async function AdminOverview() {
   const count = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
   const head = { count: "exact" as const, head: true };
   const since14 = new Date(Date.now() - 13 * 86_400_000).toISOString().slice(0, 10);
-  const [users, newDay, newWeek, rooms, activeRooms, messages, online, recent, liveRooms, signups, roomsMade] = await Promise.all([
+  const [users, newDay, newWeek, rooms, activeRooms, messages, online, recent, liveRooms, signups, roomsMade, auditLog] = await Promise.all([
     count(db.from("profiles").select("id", head)),
     count(db.from("profiles").select("id", head).gte("created_at", dayAgo)),
     count(db.from("profiles").select("id", head).gte("created_at", weekAgo)),
@@ -26,6 +26,7 @@ export default async function AdminOverview() {
     db.from("rooms").select("id, name, code, participant_count, is_private, created_at").eq("status", "active").order("created_at", { ascending: false }).limit(8),
     db.from("profiles").select("created_at").gte("created_at", since14),
     db.from("rooms").select("created_at").gte("created_at", since14),
+    db.from("admin_audit_log").select("id, admin_email, action, target, created_at").order("created_at", { ascending: false }).limit(10),
   ]);
   const days = Array.from({ length: 14 }, (_, i) => new Date(Date.now() - (13 - i) * 86_400_000).toISOString().slice(0, 10));
   const tally = (rows: { created_at: string }[] | null) => days.map((d) => (rows ?? []).filter((r) => r.created_at.slice(0, 10) === d).length);
@@ -98,6 +99,18 @@ export default async function AdminOverview() {
           </CardContent>
         </Card>
       </div>
+      <Card>
+        <CardHeader><CardTitle>Admin activity</CardTitle></CardHeader>
+        <CardContent className="space-y-2.5">
+          {(auditLog.data ?? []).map((a) => (
+            <div key={a.id} className="flex items-center justify-between gap-3 text-sm">
+              <span className="truncate"><span className="font-medium">{a.action.replace("_", " ")}</span> <span className="font-mono text-xs text-muted">{a.target}</span></span>
+              <span className="shrink-0 text-xs text-muted">{a.admin_email} · {timeAgo(a.created_at)}</span>
+            </div>
+          ))}
+          {!auditLog.data?.length && <p className="text-sm text-muted">No admin actions yet.</p>}
+        </CardContent>
+      </Card>
     </div>
   );
 }
