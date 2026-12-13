@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { respondInvitationAction } from "@/app/actions/rooms";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { timeAgo } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 export interface InvitationItem {
   id: string;
@@ -16,6 +17,7 @@ export interface InvitationItem {
 }
 
 export function InvitationList({ items }: { items: InvitationItem[] }) {
+  const t = useT();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -51,10 +53,10 @@ export function InvitationList({ items }: { items: InvitationItem[] }) {
               <p className="text-xs text-muted">{timeAgo(i.created_at)}</p>
             </div>
             <Button size="sm" loading={busy === i.id} onClick={() => respond(i.id, true)}>
-              Join
+              {t("Join")}
             </Button>
             <Button size="sm" variant="ghost" disabled={busy === i.id} onClick={() => respond(i.id, false)}>
-              Decline
+              {t("Decline")}
             </Button>
           </li>
         ))}

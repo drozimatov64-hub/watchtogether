@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { updatePrivacyAction } from "@/app/actions/settings";
 import { PrefSwitches } from "./pref-switches";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 export function PrivacyForm({ showOnlineStatus, allowFriendRequests, profileVisibility }: { showOnlineStatus: boolean; allowFriendRequests: boolean; profileVisibility: "public" | "friends" }) {
+  const t = useT();
   const [visibility, setVisibility] = useState(profileVisibility);
   const [flags, setFlags] = useState({ showOnlineStatus, allowFriendRequests });
 
@@ -26,8 +28,8 @@ export function PrivacyForm({ showOnlineStatus, allowFriendRequests, profileVisi
         />
       </div>
       <fieldset className="rounded-2xl border border-line bg-card p-6">
-        <legend className="px-1 text-sm font-semibold">Who can see my profile details</legend>
-        <p className="mb-4 text-xs text-muted">Your name, username and photo are always visible so people can find you. This controls your bio and join date.</p>
+        <legend className="px-1 text-sm font-semibold">{t("Who can see my profile details")}</legend>
+        <p className="mb-4 text-xs text-muted">{t("Your name, username and photo are always visible so people can find you. This controls your bio and join date.")}</p>
         <div className="grid gap-3 sm:grid-cols-2" role="radiogroup">
           {(
             [
@@ -44,7 +46,7 @@ export function PrivacyForm({ showOnlineStatus, allowFriendRequests, profileVisi
                 const prev = visibility;
                 setVisibility(value);
                 const res = await updatePrivacyAction({ ...flags, profileVisibility: value });
-                if (res.ok) toast.success("Privacy settings saved");
+                if (res.ok) toast.success(t("Privacy settings saved"));
                 else {
                   setVisibility(prev);
                   toast.error(res.error ?? "Couldn't save");
@@ -52,11 +54,11 @@ export function PrivacyForm({ showOnlineStatus, allowFriendRequests, profileVisi
               }}
               className={cn(
                 "rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                visibility === value ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-[#3A3F5E]",
+                visibility === value ? "border-accent bg-accent/15" : "border-line bg-surface hover:border-fg/30",
               )}
             >
-              <p className="text-sm font-medium">{title}</p>
-              <p className="mt-0.5 text-xs text-muted">{body}</p>
+              <p className="text-sm font-medium">{t(title)}</p>
+              <p className="mt-0.5 text-xs text-muted">{t(body)}</p>
             </button>
           ))}
         </div>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { PlayerEvents, PlayerHandle } from "./types";
+import { useT } from "@/lib/i18n/client";
 
 /* Minimal typings for the parts of the YouTube IFrame API we use. */
 interface YTPlayer {
@@ -32,6 +33,7 @@ declare global {
 
 let apiPromise: Promise<YTNamespace> | null = null;
 function loadYouTubeApi(): Promise<YTNamespace> {
+  const t = useT();
   if (typeof window === "undefined") return Promise.reject(new Error("no window"));
   if (window.YT?.Player) return Promise.resolve(window.YT);
   if (!apiPromise) {
@@ -63,6 +65,7 @@ const ERRORS: Record<number, string> = {
 };
 
 export function YouTubePlayer({ videoId, events, volume, muted }: { videoId: string; events: PlayerEvents; volume: number; muted: boolean }) {
+  const t = useT();
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
   const evRef = useRef(events);
@@ -173,5 +176,5 @@ export function YouTubePlayer({ videoId, events, volume, muted }: { videoId: str
   }, [muted]);
 
   // Pointer events are disabled: all interaction goes through WatchTogether's own synchronized controls.
-  return <div ref={hostRef} className="pointer-events-none h-full w-full [&_iframe]:h-full [&_iframe]:w-full" aria-label="Shared YouTube video" />;
+  return <div ref={hostRef} className="pointer-events-none h-full w-full [&_iframe]:h-full [&_iframe]:w-full" aria-label={t("Shared YouTube video")} />;
 }

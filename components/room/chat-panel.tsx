@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, Send, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { ChatMessageView, MemberView } from "@/lib/shared/protocol";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 interface Props {
   messages: ChatMessageView[];
@@ -23,6 +24,7 @@ interface Props {
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 export function ChatPanel({ messages, members, selfId, canSend, disabledReason, typing, canDeleteAny, onSend, onDelete, onTyping }: Props) {
+  const t = useT();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
@@ -67,7 +69,7 @@ export function ChatPanel({ messages, members, selfId, canSend, disabledReason, 
     typingTimer.current = setTimeout(() => onTyping(false), 3000);
   }
 
-  const typingNames = typing.filter((id) => id !== selfId).map((id) => members.get(id)?.displayName ?? "Someone");
+  const typingNames = typing.filter((id) => id !== selfId).map((id) => members.get(id)?.displayName ?? t("Someone"));
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -82,9 +84,9 @@ export function ChatPanel({ messages, members, selfId, canSend, disabledReason, 
         className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
         role="log"
         aria-live="polite"
-        aria-label="Chat messages"
+        aria-label={t("Chat messages")}
       >
-        {messages.length === 0 && <p className="py-10 text-center text-sm text-muted">No messages yet. Say hi 👋</p>}
+        {messages.length === 0 && <p className="py-10 text-center text-sm text-muted">{t("No messages yet. Say hi 👋")}</p>}
         {messages.map((m, i) => {
           const author = members.get(m.userId);
           const prev = messages[i - 1];
@@ -96,8 +98,8 @@ export function ChatPanel({ messages, members, selfId, canSend, disabledReason, 
               <div className="min-w-0 flex-1">
                 {!grouped && (
                   <p className="text-[13px]">
-                    <span className="font-medium">{mine ? "You" : (author?.displayName ?? "Former member")}</span>
-                    {author?.role && author.role !== "member" && <span className="ml-1.5 rounded bg-accent-soft px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-accent">{author.role}</span>}
+                    <span className="font-medium">{mine ? "You" : (author?.displayName ?? t("Former member"))}</span>
+                    {author?.role && author.role !== "member" && <span className="ml-1.5 rounded bg-accent/15 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-accent">{author.role}</span>}
                     <span className="ml-2 text-[11px] text-muted">{clock(m.createdAt)}</span>
                   </p>
                 )}
@@ -106,7 +108,7 @@ export function ChatPanel({ messages, members, selfId, canSend, disabledReason, 
                   {(mine || canDeleteAny(m.userId)) && (
                     <button
                       onClick={() => void onDelete(m.id)}
-                      aria-label="Delete message"
+                      aria-label={t("Delete message")}
                       className="mt-0.5 shrink-0 rounded p-0.5 text-muted opacity-0 transition-opacity hover:text-danger focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent group-hover:opacity-100"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -121,16 +123,16 @@ export function ChatPanel({ messages, members, selfId, canSend, disabledReason, 
 
       {unseen > 0 && (
         <button onClick={() => { scrollToBottom(true); setUnseen(0); }} className="mx-auto -mt-10 mb-2 flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-white shadow-lg">
-          <ArrowDown className="h-3.5 w-3.5" aria-hidden /> {unseen} new
+          <ArrowDown className="h-3.5 w-3.5" aria-hidden /> {t("{n} new", { n: unseen })}
         </button>
       )}
 
       <div className="h-5 px-4 text-xs text-muted" aria-live="polite">
-        {typingNames.length > 0 && `${typingNames.length > 2 ? "Several people are" : typingNames.join(" and ") + (typingNames.length === 1 ? " is" : " are")} typing…`}
+        {typingNames.length > 0 && (typingNames.length > 2 ? t("Several people are typing…") : typingNames.length === 1 ? t("{a} is typing…", { a: typingNames[0] }) : t("{a} and {b} are typing…", { a: typingNames[0], b: typingNames[1] }))}
       </div>
       <form onSubmit={submit} className="flex gap-2 border-t border-line p-3">
         <label htmlFor="chat-input" className="sr-only">
-          Message
+          {t("Message")}
         </label>
         <textarea
           id="chat-input"
@@ -138,7 +140,7 @@ export function ChatPanel({ messages, members, selfId, canSend, disabledReason, 
           rows={1}
           maxLength={1000}
           disabled={!canSend}
-          placeholder={canSend ? "Send a message" : disabledReason}
+          placeholder={canSend ? t("Send a message") : disabledReason}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -148,7 +150,7 @@ export function ChatPanel({ messages, members, selfId, canSend, disabledReason, 
           }}
           className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-line bg-surface px-3 py-2 text-sm placeholder:text-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 disabled:opacity-60"
         />
-        <Button type="submit" size="icon" className="h-10 w-10 shrink-0" disabled={!canSend || !text.trim()} loading={sending} aria-label="Send message">
+        <Button type="submit" size="icon" className="h-10 w-10 shrink-0" disabled={!canSend || !text.trim()} loading={sending} aria-label={t("Send message")}>
           <Send className="h-4 w-4" />
         </Button>
       </form>

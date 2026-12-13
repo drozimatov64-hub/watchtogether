@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -10,6 +11,7 @@ interface InstallPromptEvent extends Event {
 
 /** Registers the service worker (production only) and exposes a small "Install app" button when the browser allows it. */
 export function PwaRegister() {
+  const t = useT();
   const [deferred, setDeferred] = useState<InstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function PwaRegister() {
         setDeferred(null);
       }}
     >
-      <Download className="h-4 w-4" /> Install app
+      <Download className="h-4 w-4" /> {t("Install app")}
     </Button>
   );
 }

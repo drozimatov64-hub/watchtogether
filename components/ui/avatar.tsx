@@ -33,12 +33,12 @@ export function Avatar({
           height={size}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className={cn("h-full w-full rounded-full object-cover ring-1 ring-white/10", speaking && "ring-2 ring-success")}
+          className={cn("h-full w-full rounded-full object-cover ring-1 ring-fg/10", speaking && "ring-2 ring-success")}
         />
       ) : (
         <span
           aria-hidden
-          className={cn("flex h-full w-full items-center justify-center rounded-full font-semibold text-white ring-1 ring-white/10", speaking && "ring-2 ring-success")}
+          className={cn("flex h-full w-full items-center justify-center rounded-full font-semibold text-white ring-1 ring-fg/10", speaking && "ring-2 ring-success")}
           style={{ background: colorFor(name), fontSize: Math.max(10, size * 0.38) }}
         >
           {initials(name)}

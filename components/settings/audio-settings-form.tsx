@@ -6,10 +6,12 @@ import { Label } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useAudioSettings } from "@/lib/audio-settings";
+import { useT } from "@/lib/i18n/client";
 
 type Device = { deviceId: string; label: string };
 
 export function AudioSettingsForm() {
+  const t = useT();
   const { settings, update, loaded } = useAudioSettings();
   const [inputs, setInputs] = useState<Device[]>([]);
   const [outputs, setOutputs] = useState<Device[]>([]);
@@ -86,11 +88,11 @@ export function AudioSettingsForm() {
   return (
     <div className="space-y-6">
       <section className="space-y-5 rounded-2xl border border-line bg-card p-6">
-        <h2 className="text-[15px] font-semibold">Microphone</h2>
+        <h2 className="text-[15px] font-semibold">{t("Microphone")}</h2>
         <div>
-          <Label htmlFor="mic">Input device</Label>
+          <Label htmlFor="mic">{t("Input device")}</Label>
           <select id="mic" value={settings.inputDeviceId} onChange={(e) => update({ inputDeviceId: e.target.value })} className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30">
-            <option value="default">System default</option>
+            <option value="default">{t("System default")}</option>
             {inputs.filter((d) => d.deviceId && d.deviceId !== "default").map((d) => (
               <option key={d.deviceId} value={d.deviceId}>
                 {d.label}
@@ -100,14 +102,14 @@ export function AudioSettingsForm() {
         </div>
         <div className="flex items-center gap-4">
           <Button variant="secondary" onClick={toggleTest}>
-            {testing ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />} {testing ? "Stop test" : "Test microphone"}
+            {testing ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />} {testing ? t("Stop test") : t("Test microphone")}
           </Button>
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10" role="meter" aria-label="Microphone level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-fg/10" role="meter" aria-label={t("Microphone level")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
             <div className="h-full rounded-full bg-success transition-[width] duration-75" style={{ width: `${level * 100}%` }} />
           </div>
         </div>
-        {perm === "denied" && <p role="alert" className="text-[13px] text-danger">Microphone access is blocked. Allow it in your browser's site settings, then try again.</p>}
-        {perm === "unsupported" && <p role="alert" className="text-[13px] text-warn">This browser or connection doesn't support microphone access (voice requires HTTPS).</p>}
+        {perm === "denied" && <p role="alert" className="text-[13px] text-danger">{t("Microphone access is blocked. Allow it in your browser's site settings, then try again.")}</p>}
+        {perm === "unsupported" && <p role="alert" className="text-[13px] text-warn">{t("This browser or connection doesn't support microphone access (voice requires HTTPS).")}</p>}
         <div className="divide-y divide-line">
           {(
             [
@@ -119,7 +121,7 @@ export function AudioSettingsForm() {
           ).map(([k, label]) => (
             <div key={k} className="flex items-center justify-between py-3">
               <Label htmlFor={`a-${k}`} className="mb-0 text-sm">
-                {label}
+                {t(label)}
               </Label>
               <Switch id={`a-${k}`} checked={settings[k]} onCheckedChange={(v) => update({ [k]: v })} />
             </div>
@@ -128,30 +130,30 @@ export function AudioSettingsForm() {
       </section>
 
       <section className="space-y-5 rounded-2xl border border-line bg-card p-6">
-        <h2 className="text-[15px] font-semibold">Playback</h2>
+        <h2 className="text-[15px] font-semibold">{t("Playback")}</h2>
         <div>
           <Label htmlFor="vol">
             Default volume <span className="tabular-nums text-muted">{Math.round(settings.volume * 100)}%</span>
           </Label>
           <div className="flex items-center gap-3">
             <Volume2 className="h-4 w-4 text-muted" aria-hidden />
-            <Slider id="vol" min={0} max={100} step={1} value={[Math.round(settings.volume * 100)]} onValueChange={(v) => update({ volume: v[0] / 100 })} thumbLabel="Default volume" />
+            <Slider id="vol" min={0} max={100} step={1} value={[Math.round(settings.volume * 100)]} onValueChange={(v) => update({ volume: v[0] / 100 })} thumbLabel={t("Default volume")} />
           </div>
         </div>
         <div>
-          <Label htmlFor="spk">Output device</Label>
+          <Label htmlFor="spk">{t("Output device")}</Label>
           <select id="spk" disabled={!sinkSupported} value={settings.outputDeviceId} onChange={(e) => update({ outputDeviceId: e.target.value })} className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm disabled:opacity-50 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30">
-            <option value="default">System default</option>
+            <option value="default">{t("System default")}</option>
             {outputs.filter((d) => d.deviceId && d.deviceId !== "default").map((d) => (
               <option key={d.deviceId} value={d.deviceId}>
                 {d.label}
               </option>
             ))}
           </select>
-          {!sinkSupported && <p className="mt-1.5 text-xs text-muted">Your browser doesn't support choosing an output device. The system default is used.</p>}
+          {!sinkSupported && <p className="mt-1.5 text-xs text-muted">{t("Your browser doesn't support choosing an output device. The system default is used.")}</p>}
         </div>
       </section>
-      <p className="text-xs text-muted">These settings are stored in this browser only.</p>
+      <p className="text-xs text-muted">{t("These settings are stored in this browser only.")}</p>
     </div>
   );
 }

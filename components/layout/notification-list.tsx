@@ -2,11 +2,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck, DoorOpen, Mail, Trash2, UserPlus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { cn, timeAgo } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 export interface NotificationItem {
   id: string;
@@ -21,6 +22,7 @@ export interface NotificationItem {
 const ICONS: Record<string, typeof Bell> = { friend_request: UserPlus, friend_accepted: UserPlus, room_invitation: Mail, friend_joined_room: DoorOpen, room_update: DoorOpen, account: Bell };
 
 export function NotificationList({ initial }: { initial: NotificationItem[] }) {
+  const t = useT();
   const router = useRouter();
   const [items, setItems] = useState(initial);
   const unread = items.filter((i) => !i.read_at).length;
@@ -28,7 +30,7 @@ export function NotificationList({ initial }: { initial: NotificationItem[] }) {
   async function markAll() {
     const now = new Date().toISOString();
     const { error } = await supabaseBrowser().from("notifications").update({ read_at: now }).is("read_at", null);
-    if (error) return toast.error("Couldn't update notifications");
+    if (error) return toast.error(t("Couldn't update notifications"));
     setItems((l) => l.map((i) => ({ ...i, read_at: i.read_at ?? now })));
     router.refresh();
   }
@@ -45,25 +47,25 @@ export function NotificationList({ initial }: { initial: NotificationItem[] }) {
 
   async function remove(id: string) {
     const { error } = await supabaseBrowser().from("notifications").delete().eq("id", id);
-    if (error) return toast.error("Couldn't delete notification");
+    if (error) return toast.error(t("Couldn't delete notification"));
     setItems((l) => l.filter((i) => i.id !== id));
   }
 
-  if (items.length === 0) return <EmptyState icon={Bell} title="You're all caught up" description="Friend requests, invitations and room updates will show up here." />;
+  if (items.length === 0) return <EmptyState icon={Bell} title={t("You're all caught up")} description={t("Friend requests, invitations and room updates will show up here.")} />;
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm text-muted">{unread > 0 ? `${unread} unread` : "All read"}</p>
+        <p className="text-sm text-muted">{unread > 0 ? t("{n} unread", { n: unread }) : t("All read")}</p>
         <Button variant="ghost" size="sm" onClick={markAll} disabled={unread === 0}>
-          <CheckCheck className="h-4 w-4" /> Mark all read
+          <CheckCheck className="h-4 w-4" /> {t("Mark all read")}
         </Button>
       </div>
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
         {items.map((n) => {
           const Icon = ICONS[n.kind] ?? Bell;
           return (
-            <li key={n.id} className={cn("group flex items-start gap-3 p-4 transition-colors hover:bg-white/[0.02]", !n.read_at && "bg-accent-soft/40")}>
+            <li key={n.id} className={cn("group flex items-start gap-3 p-4 transition-colors hover:bg-fg/[0.02]", !n.read_at && "bg-accent/10")}>
               <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-muted">
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
@@ -72,7 +74,7 @@ export function NotificationList({ initial }: { initial: NotificationItem[] }) {
                 {n.body && <p className="mt-0.5 text-[13px] text-muted">{n.body}</p>}
                 <p className="mt-1 text-xs text-muted">{timeAgo(n.created_at)}</p>
               </button>
-              <Button size="iconSm" variant="ghost" aria-label="Delete notification" className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100" onClick={() => remove(n.id)}>
+              <Button size="iconSm" variant="ghost" aria-label={t("Delete notification")} className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100" onClick={() => remove(n.id)}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </li>

@@ -5,11 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { updateNotificationPrefsAction } from "@/app/actions/settings";
 import { getMyProfile, requireUser } from "@/lib/server/auth";
 import { supabaseServer } from "@/lib/supabase/server";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+  const t = await getT();
   const user = await requireUser();
   const profile = await getMyProfile();
   const supabase = await supabaseServer();
@@ -20,7 +22,7 @@ export default async function SettingsPage() {
       <ProfileForm displayName={profile?.display_name ?? ""} bio={profile?.bio ?? ""} avatarUrl={profile?.avatar_url ?? null} username={profile?.username ?? ""} />
       <Card>
         <CardHeader>
-          <CardTitle>Notifications</CardTitle>
+          <CardTitle>{t("Notifications")}</CardTitle>
         </CardHeader>
         <CardContent className="pt-5">
           <PrefSwitches

@@ -13,11 +13,13 @@ import { getMyProfile, requireUser } from "@/lib/server/auth";
 import { getFriends, getMyRooms, getPublicRooms } from "@/lib/server/queries";
 import { supabaseServer } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
+  const t = await getT();
   const user = await requireUser();
   const profile = await getMyProfile();
   const supabase = await supabaseServer();
@@ -54,13 +56,13 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader
-        title={`Welcome back, ${firstName}`}
-        description="Start a watch party or jump into one."
+        title={t("Welcome back, {name}", { name: firstName })}
+        description={t("Start a watch party or jump into one.")}
         actions={
           <>
             <JoinDialog />
             <Link href="/rooms/create" className={buttonVariants()}>
-              <Plus className="h-4 w-4" /> Create room
+              <Plus className="h-4 w-4" /> {t("Create room")}
             </Link>
           </>
         }
@@ -70,7 +72,7 @@ export default async function DashboardPage() {
         <Card className="mb-6 border-accent/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-[#B8ADFF]" aria-hidden /> Invitations
+              <Mail className="h-4 w-4 text-accent-light" aria-hidden /> {t("Invitations")}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-2">
@@ -82,20 +84,20 @@ export default async function DashboardPage() {
       <section aria-labelledby="active-rooms" className="mb-8">
         <div className="mb-4 flex items-center justify-between">
           <h2 id="active-rooms" className="text-[15px] font-semibold">
-            Your active rooms
+            {t("Your active rooms")}
           </h2>
           <Link href="/rooms" className="text-[13px] text-muted hover:text-fg">
-            View all
+            {t("View all")}
           </Link>
         </div>
         {myRooms.length === 0 ? (
           <EmptyState
             icon={DoorOpen}
-            title="No active rooms"
-            description="Create a room or join one with a code to see it here."
+            title={t("No active rooms")}
+            description={t("Create a room or join one with a code to see it here.")}
             action={
               <Link href="/rooms/create" className={buttonVariants({ size: "sm" })}>
-                Create your first room
+                {t("Create your first room")}
               </Link>
             }
           />
@@ -111,7 +113,7 @@ export default async function DashboardPage() {
       {discover.length > 0 && (
         <section aria-labelledby="live-now" className="mb-8">
           <h2 id="live-now" className="mb-4 text-[15px] font-semibold">
-            Live now in public rooms
+            {t("Live now in public rooms")}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {discover.map((r) => (
@@ -125,7 +127,7 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-muted" aria-hidden /> Friends online
+              <Users className="h-4 w-4 text-muted" aria-hidden /> {t("Friends online")}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-3">
@@ -135,19 +137,19 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Recent rooms</CardTitle>
+            <CardTitle>{t("Recent rooms")}</CardTitle>
             <Link href="/history" className="text-[13px] text-muted hover:text-fg">
-              All
+              {t("All")}
             </Link>
           </CardHeader>
           <CardContent className="pt-3">
             {(historyRes.data ?? []).length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted">Rooms you've joined will appear here.</p>
+              <p className="py-6 text-center text-sm text-muted">{t("Rooms you've joined will appear here.")}</p>
             ) : (
               <ul className="space-y-1">
                 {(historyRes.data ?? []).map((h) => (
                   <li key={h.id}>
-                    <Link href={h.room_code ? `/join/${h.room_code}` : "/rooms"} className="block rounded-xl p-2 transition-colors hover:bg-white/5">
+                    <Link href={h.room_code ? `/join/${h.room_code}` : "/rooms"} className="block rounded-xl p-2 transition-colors hover:bg-fg/5">
                       <p className="truncate text-sm font-medium">{h.room_name}</p>
                       <p className="truncate text-xs text-muted">
                         {h.last_video_title ? `${h.last_video_title} · ` : ""}
@@ -164,17 +166,17 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-muted" aria-hidden /> Recent activity
+              <Activity className="h-4 w-4 text-muted" aria-hidden /> {t("Recent activity")}
             </CardTitle>
             <Link href="/notifications" className="text-[13px] text-muted hover:text-fg">
-              All
+              {t("All")}
             </Link>
           </CardHeader>
           <CardContent className="pt-3">
             {(notifRes.data ?? []).length === 0 ? (
               <p className="py-6 text-center text-sm text-muted">
                 <Bell className="mx-auto mb-2 h-4 w-4" aria-hidden />
-                Nothing yet.
+                {t("Nothing yet.")}
               </p>
             ) : (
               <ul className="space-y-3">

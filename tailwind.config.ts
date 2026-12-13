@@ -7,23 +7,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#070812",
-        surface: "#0E1020",
-        card: "#14172A",
-        line: "#262A44",
-        fg: "#F5F6FF",
-        muted: "#9AA0BD",
+        bg: "rgb(var(--c-bg) / <alpha-value>)",
+        surface: "rgb(var(--c-surface) / <alpha-value>)",
+        card: "rgb(var(--c-card) / <alpha-value>)",
+        line: "rgb(var(--c-line) / <alpha-value>)",
+        fg: "rgb(var(--c-fg) / <alpha-value>)",
+        muted: "rgb(var(--c-muted) / <alpha-value>)",
         accent: {
-          DEFAULT: "#8B7BFF",
-          hover: "#7765F5",
-          soft: "rgba(139,123,255,0.18)",
-          light: "#B8ADFF",
+          DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
+          hover: "rgb(var(--c-accent-hover) / <alpha-value>)",
+          light: "rgb(var(--c-accent-light) / <alpha-value>)",
         },
-        aqua: "#4FD1E8",
-        rose: "#FF7AB6",
-        success: "#3DDC97",
-        danger: "#FF6B7D",
-        warn: "#FFC15A",
+        aqua: "rgb(var(--c-aqua) / <alpha-value>)",
+        rose: "rgb(var(--c-rose) / <alpha-value>)",
+        success: "rgb(var(--c-success) / <alpha-value>)",
+        danger: "rgb(var(--c-danger) / <alpha-value>)",
+        warn: "rgb(var(--c-warn) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
@@ -31,7 +30,7 @@ const config: Config = {
       },
       borderRadius: { xl: "14px", "2xl": "22px", "3xl": "28px" },
       boxShadow: {
-        glow: "0 0 0 1px rgba(139,123,255,0.4), 0 10px 40px -10px rgba(139,123,255,0.6)",
+        glow: "0 0 0 1px rgb(var(--c-accent) / 0.4), 0 10px 40px -10px rgb(var(--c-accent) / 0.6)",
       },
       keyframes: {
         shimmer: { "100%": { transform: "translateX(100%)" } },

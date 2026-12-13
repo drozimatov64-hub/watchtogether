@@ -5,6 +5,7 @@ import { Mic, Pause, Play, Send, Users, Volume2 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { formatTime } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 const PEOPLE = ["Aziza", "Jamshid", "Mia", "Leo"];
 const EMOJIS = ["🔥", "😂", "❤️", "👏"];
@@ -18,6 +19,7 @@ type Msg = { id: number; who: string; text: string };
 
 /** Marketing demo only. It is a self-contained interactive illustration, not connected to a real room. */
 export function RoomPreview() {
+  const t = useT();
   const [playing, setPlaying] = useState(true);
   const [pos, setPos] = useState(74);
   const [msgs, setMsgs] = useState<Msg[]>([{ id: 1, who: "Aziza", text: "starting in 3… 2… 1…" }]);
@@ -57,20 +59,20 @@ export function RoomPreview() {
 
   return (
     <div className="glass overflow-hidden rounded-3xl shadow-[0_30px_120px_-30px_rgba(139,123,255,0.5)]">
-      <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-fg/10 bg-fg/5 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <span className="flex gap-1.5" aria-hidden>
             <i className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
             <i className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
             <i className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
           </span>
-          <span className="text-[13px] font-medium">Friday movie night</span>
+          <span className="text-[13px] font-medium">{t("Friday movie night")}</span>
           <Badge variant="accent">
-            Preview
+            {t("Preview")}
           </Badge>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted">
-          <Users className="h-3.5 w-3.5" aria-hidden /> 4 watching
+          <Users className="h-3.5 w-3.5" aria-hidden /> {t("{n} watching", { n: 4 })}
         </div>
       </div>
 
@@ -78,11 +80,11 @@ export function RoomPreview() {
         <div className="relative">
           <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-[#1b1530] via-[#0e0e14] to-[#07070a]">
             <div className="absolute inset-0 opacity-60" style={{ background: "radial-gradient(60% 60% at 30% 30%, rgba(139,92,246,.35), transparent 70%)" }} />
-            <div className="absolute inset-x-0 bottom-14 text-center text-[13px] text-white/50">Your video plays here, in sync for everyone</div>
+            <div className="absolute inset-x-0 bottom-14 text-center text-[13px] text-white/50">{t("Your video plays here, in sync for everyone")}</div>
             <button
               onClick={() => setPlaying((p) => !p)}
-              aria-label={playing ? "Pause preview" : "Play preview"}
-              className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 backdrop-blur transition hover:scale-105 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              aria-label={playing ? t("Pause preview") : t("Play preview")}
+              className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-fg/10 backdrop-blur transition hover:scale-105 hover:bg-fg/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {playing ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 translate-x-0.5" />}
             </button>
@@ -102,7 +104,7 @@ export function RoomPreview() {
               ))}
             </AnimatePresence>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-8">
-              <div className="h-1 overflow-hidden rounded-full bg-white/20">
+              <div className="h-1 overflow-hidden rounded-full bg-fg/20">
                 <div className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-linear" style={{ width: `${(pos / duration) * 100}%` }} />
               </div>
               <div className="mt-2 flex items-center justify-between text-[11px] text-white/70">
@@ -110,7 +112,7 @@ export function RoomPreview() {
                   {formatTime(pos)} / {formatTime(duration)}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Volume2 className="h-3.5 w-3.5" aria-hidden /> Host controls playback
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden /> {t("Host controls playback")}
                 </span>
               </div>
             </div>
@@ -121,14 +123,14 @@ export function RoomPreview() {
                 <Avatar key={p} name={p} size={28} className="ring-2 ring-surface rounded-full" />
               ))}
             </div>
-            <div className="flex items-center gap-1" role="group" aria-label="Send a reaction">
+            <div className="flex items-center gap-1" role="group" aria-label={t("Send a reaction")}>
               {EMOJIS.map((e) => (
-                <button key={e} onClick={() => react(e)} className="rounded-lg px-2 py-1 text-lg transition hover:scale-110 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={`React ${e}`}>
+                <button key={e} onClick={() => react(e)} className="rounded-lg px-2 py-1 text-lg transition hover:scale-110 hover:bg-fg/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={`React ${e}`}>
                   {e}
                 </button>
               ))}
               <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-[11px] text-success">
-                <Mic className="h-3 w-3" aria-hidden /> Voice
+                <Mic className="h-3 w-3" aria-hidden /> {t("Voice")}
               </span>
             </div>
           </div>
@@ -152,12 +154,12 @@ export function RoomPreview() {
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Try the chat…"
-              aria-label="Preview chat message"
+              placeholder={t("Try the chat…")}
+              aria-label={t("Preview chat message")}
               maxLength={120}
-              className="h-9 min-w-0 flex-1 rounded-full border border-white/15 bg-white/[0.07] px-3.5 text-[13px] focus-visible:border-accent focus-visible:outline-none"
+              className="h-9 min-w-0 flex-1 rounded-full border border-fg/15 bg-fg/[0.07] px-3.5 text-[13px] focus-visible:border-accent focus-visible:outline-none"
             />
-            <button aria-label="Send" className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent-hover">
+            <button aria-label={t("Send")} className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent-hover">
               <Send className="h-4 w-4" />
             </button>
           </form>

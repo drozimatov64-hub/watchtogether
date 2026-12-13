@@ -8,11 +8,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/server/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { normalizeRoomCode } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Join room" };
 export const dynamic = "force-dynamic";
 
 export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
+  const t = await getT();
   const user = await requireUser();
   const { code: raw } = await params;
   const code = normalizeRoomCode(raw);
@@ -23,9 +25,9 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
 
   if (!room || room.status !== "active") {
     return (
-      <AuthShell title="Room not found" subtitle="This room doesn't exist or has ended.">
+      <AuthShell title={t("Room not found")} subtitle={t("This room doesn't exist or has ended.")}>
         <Link href="/rooms" className={buttonVariants({ variant: "secondary" })}>
-          Browse rooms
+          {t("Browse rooms")}
         </Link>
       </AuthShell>
     );
@@ -37,18 +39,18 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
 
   const { data: host } = await admin.from("profiles").select("display_name").eq("id", room.host_id).single();
   return (
-    <AuthShell title={room.name} subtitle={room.description || `Hosted by ${host?.display_name ?? "someone"}`}>
+    <AuthShell title={room.name} subtitle={room.description || t("Hosted by {name}", { name: host?.display_name ?? t("someone") })}>
       <div className="mb-5 flex flex-wrap gap-4 text-[13px] text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <Users className="h-4 w-4" aria-hidden /> {room.participant_count}/{room.max_participants} in room
+          <Users className="h-4 w-4" aria-hidden /> {t("{count}/{max} in room", { count: room.participant_count, max: room.max_participants })}
         </span>
         {room.has_password && (
           <span className="inline-flex items-center gap-1.5">
-            <Lock className="h-4 w-4" aria-hidden /> Password protected
+            <Lock className="h-4 w-4" aria-hidden /> {t("Password protected")}
           </span>
         )}
       </div>
-      {room.is_locked && <p className="mb-4 rounded-xl border border-warn/30 bg-warn/10 px-3.5 py-2.5 text-[13px] text-warn">The host has locked this room. New people can't join right now.</p>}
+      {room.is_locked && <p className="mb-4 rounded-xl border border-warn/30 bg-warn/10 px-3.5 py-2.5 text-[13px] text-warn">{t("The host has locked this room. New people can't join right now.")}</p>}
       <JoinForm fixedCode={code} needsPassword={room.has_password} />
     </AuthShell>
   );

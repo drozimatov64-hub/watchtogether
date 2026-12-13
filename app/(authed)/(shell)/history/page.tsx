@@ -7,11 +7,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { supabaseServer } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "History" };
 export const dynamic = "force-dynamic";
 
 export default async function HistoryPage() {
+  const t = await getT();
   const supabase = await supabaseServer();
   const { data: history } = await supabase.from("room_history").select("id, room_id, room_name, room_code, last_video_title, joined_at, left_at").order("joined_at", { ascending: false }).limit(100);
   const roomIds = (history ?? []).map((h) => h.room_id).filter(Boolean) as string[];
@@ -20,9 +22,9 @@ export default async function HistoryPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Room history" description="Every room you've joined, newest first." />
+      <PageHeader title={t("Room history")} description={t("Every room you've joined, newest first.")} />
       {(history ?? []).length === 0 ? (
-        <EmptyState icon={Clock} title="No history yet" description="Rooms you join will be listed here so you can find your way back." />
+        <EmptyState icon={Clock} title={t("No history yet")} description={t("Rooms you join will be listed here so you can find your way back.")} />
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
           {(history ?? []).map((h) => {
@@ -39,10 +41,10 @@ export default async function HistoryPage() {
                 </div>
                 {active && h.room_code ? (
                   <Link href={`/join/${h.room_code}`} className={buttonVariants({ size: "sm", variant: "secondary" })}>
-                    Rejoin
+                    {t("Rejoin")}
                   </Link>
                 ) : (
-                  <Badge>{s === undefined ? "Deleted" : "Ended"}</Badge>
+                  <Badge>{s === undefined ? t("Deleted") : t("Ended")}</Badge>
                 )}
               </li>
             );

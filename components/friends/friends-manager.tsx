@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Search, UserMinus, UserPlus, Users, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { removeFriendAction, respondFriendRequestAction, sendFriendRequestAction } from "@/app/actions/friends";
 import { usePresence } from "@/components/providers/presence";
 import { Avatar } from "@/components/ui/avatar";
@@ -14,6 +14,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import type { FriendLite } from "./friends-online";
+import { useT } from "@/lib/i18n/client";
 
 interface Item {
   friendshipId: string;
@@ -21,6 +22,7 @@ interface Item {
 }
 
 export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[]; incoming: Item[]; outgoing: Item[] }) {
+  const t = useT();
   const router = useRouter();
   const { online } = usePresence();
   const [username, setUsername] = useState("");
@@ -59,16 +61,16 @@ export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Add a friend</CardTitle>
+          <CardTitle>{t("Add a friend")}</CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
           <form onSubmit={send} className="flex gap-2">
             <label htmlFor="friend-username" className="sr-only">
-              Username
+              {t("Username")}
             </label>
-            <Input id="friend-username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Enter a username, e.g. alexm" autoCapitalize="none" autoComplete="off" maxLength={21} />
+            <Input id="friend-username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder={t("Enter a username, e.g. alexm")} autoCapitalize="none" autoComplete="off" maxLength={21} />
             <Button type="submit" loading={pending} disabled={!username.trim()}>
-              <UserPlus className="h-4 w-4" /> Send request
+              <UserPlus className="h-4 w-4" /> {t("Send request")}
             </Button>
           </form>
         </CardContent>
@@ -91,10 +93,10 @@ export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[
                     <p className="truncate text-xs text-muted">@{i.profile.username}</p>
                   </div>
                   <Button size="sm" loading={busy === i.friendshipId} onClick={() => respond(i, true)}>
-                    <Check className="h-4 w-4" /> Accept
+                    <Check className="h-4 w-4" /> {t("Accept")}
                   </Button>
                   <Button size="sm" variant="ghost" disabled={busy === i.friendshipId} onClick={() => respond(i, false)}>
-                    <X className="h-4 w-4" /> Decline
+                    <X className="h-4 w-4" /> {t("Decline")}
                   </Button>
                 </li>
               ))}
@@ -111,13 +113,13 @@ export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[
           {friends.length > 4 && (
             <div className="relative w-44">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" aria-hidden />
-              <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter" aria-label="Filter friends" className="h-8 pl-8 text-[13px]" />
+              <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t("Filter")} aria-label={t("Filter friends")} className="h-8 pl-8 text-[13px]" />
             </div>
           )}
         </CardHeader>
         <CardContent className="pt-3">
           {friends.length === 0 ? (
-            <EmptyState icon={Users} title="No friends yet" description="Send a request using a friend's username to watch together." className="border-0" />
+            <EmptyState icon={Users} title={t("No friends yet")} description={t("Send a request using a friend's username to watch together.")} className="border-0" />
           ) : (
             <ul className="divide-y divide-line">
               {visible.map((f) => (
@@ -126,10 +128,10 @@ export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[
                   <Link href={`/profile/${f.profile.username}`} className="min-w-0 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                     <p className="truncate text-sm font-medium">{f.profile.display_name}</p>
                     <p className="truncate text-xs text-muted">
-                      @{f.profile.username} · {online.has(f.profile.id) ? "Online" : "Offline"}
+                      @{f.profile.username} · {online.has(f.profile.id) ? t("Online") : t("Offline")}
                     </p>
                   </Link>
-                  <Button size="iconSm" variant="ghost" aria-label={`Remove ${f.profile.display_name}`} onClick={() => setRemoving(f)}>
+                  <Button size="iconSm" variant="ghost" aria-label={t("Remove {name}", { name: f.profile.display_name })} onClick={() => setRemoving(f)}>
                     <UserMinus className="h-4 w-4" />
                   </Button>
                 </li>
@@ -142,7 +144,7 @@ export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[
       {outgoing.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Sent requests</CardTitle>
+            <CardTitle>{t("Sent requests")}</CardTitle>
           </CardHeader>
           <CardContent className="pt-2">
             <ul className="divide-y divide-line">
@@ -152,7 +154,7 @@ export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[
                   <p className="min-w-0 flex-1 truncate text-sm">
                     {o.profile.display_name} <span className="text-muted">@{o.profile.username}</span>
                   </p>
-                  <Badge>Pending</Badge>
+                  <Badge>{t("Pending")}</Badge>
                   <Button
                     size="sm"
                     variant="ghost"
@@ -161,7 +163,7 @@ export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[
                       router.refresh();
                     }}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                 </li>
               ))}
@@ -173,13 +175,13 @@ export function FriendsManager({ friends, incoming, outgoing }: { friends: Item[
       <ConfirmDialog
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(null)}
-        title="Remove friend?"
-        description={`${removing?.profile.display_name ?? "This person"} will be removed from your friends. You can send a new request later.`}
-        confirmLabel="Remove"
+        title={t("Remove friend?")}
+        description={t("{name} will be removed from your friends. You can send a new request later.", { name: removing?.profile.display_name ?? t("This person") })}
+        confirmLabel={t("Remove")}
         onConfirm={async () => {
           if (!removing) return;
           const res = await removeFriendAction(removing.friendshipId);
-          if (res.ok) toast.success("Friend removed");
+          if (res.ok) toast.success(t("Friend removed"));
           else toast.error(res.error ?? "Couldn't remove friend");
           router.refresh();
         }}

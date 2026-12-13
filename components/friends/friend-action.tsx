@@ -2,24 +2,26 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Clock, UserPlus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { respondFriendRequestAction, sendFriendRequestAction } from "@/app/actions/friends";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 export function FriendAction({ username, status, friendshipId }: { username: string; status: "none" | "friends" | "sent" | "received"; friendshipId?: string }) {
+  const t = useT();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   if (status === "friends")
     return (
       <Badge variant="success">
-        <Check className="h-3 w-3" aria-hidden /> Friends
+        <Check className="h-3 w-3" aria-hidden /> {t("Friends")}
       </Badge>
     );
   if (status === "sent")
     return (
       <Badge>
-        <Clock className="h-3 w-3" aria-hidden /> Request sent
+        <Clock className="h-3 w-3" aria-hidden /> {t("Request sent")}
       </Badge>
     );
   return (
@@ -34,7 +36,7 @@ export function FriendAction({ username, status, friendshipId }: { username: str
         router.refresh();
       }}
     >
-      <UserPlus className="h-4 w-4" /> {status === "received" ? "Accept request" : "Add friend"}
+      <UserPlus className="h-4 w-4" /> {status === "received" ? t("Accept request") : t("Add friend")}
     </Button>
   );
 }

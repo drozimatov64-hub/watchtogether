@@ -1,12 +1,14 @@
 "use client";
+import { useT } from "@/lib/i18n/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 export function NotificationBell({ userId, initialUnread }: { userId: string; initialUnread: number }) {
+  const t = useT();
   const [unread, setUnread] = useState(initialUnread);
 
   useEffect(() => {
@@ -31,8 +33,8 @@ export function NotificationBell({ userId, initialUnread }: { userId: string; in
   return (
     <Link
       href="/notifications"
-      aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-      className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted transition-colors hover:bg-white/5 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      aria-label={unread > 0 ? t("Notifications, {n} unread", { n: unread }) : t("Notifications")}
+      className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted transition-colors hover:bg-fg/5 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <Bell className="h-[18px] w-[18px]" />
       {unread > 0 && (

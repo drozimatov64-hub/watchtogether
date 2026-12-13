@@ -1,4 +1,6 @@
 "use client";
+import { toast } from "@/lib/toast";
+import { useT } from "@/lib/i18n/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Film, Loader2, Maximize, Minimize, Pause, Play, Volume1, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,7 @@ interface Props {
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 export function VideoStage({ playback, canControl, serverNow, actions, onChangeVideo, connected }: Props) {
+  const t = useT();
   const containerRef = useRef<HTMLDivElement>(null);
   const [handle, setHandle] = useState<PlayerHandle | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -147,9 +150,9 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
       {source === "none" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
           <Film className="h-10 w-10 text-muted" aria-hidden />
-          <p className="text-[15px] font-medium">No video selected yet</p>
-          <p className="max-w-xs text-sm text-muted">{canControl ? "Paste a YouTube or direct video link, or upload a file, to get started." : "Waiting for the host to choose a video."}</p>
-          {canControl && <Button onClick={onChangeVideo}>Choose a video</Button>}
+          <p className="text-[15px] font-medium">{t("No video selected yet")}</p>
+          <p className="max-w-xs text-sm text-muted">{canControl ? t("Paste a YouTube or direct video link, or upload a file, to get started.") : t("Waiting for the host to choose a video.")}</p>
+          {canControl && <Button onClick={onChangeVideo}>{t("Choose a video")}</Button>}
         </div>
       )}
 
@@ -157,13 +160,13 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
       {source !== "none" && !handle && !error && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/60" role="status">
           <Loader2 className="h-7 w-7 animate-spin text-muted" aria-hidden />
-          <span className="sr-only">Loading video</span>
+          <span className="sr-only">{t("Loading video")}</span>
         </div>
       )}
       {handle && sync.buffering && !error && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" role="status">
           <Loader2 className="h-9 w-9 animate-spin text-white/80" aria-hidden />
-          <span className="sr-only">Buffering</span>
+          <span className="sr-only">{t("Buffering")}</span>
         </div>
       )}
 
@@ -171,14 +174,14 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
       {error && (
         <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 p-6 text-center">
           <AlertTriangle className="h-8 w-8 text-warn" aria-hidden />
-          <p className="max-w-sm text-sm">{error}</p>
+          <p className="max-w-sm text-sm">{t(error)}</p>
           <div className="flex gap-2">
             <Button size="sm" variant="secondary" onClick={() => { setError(null); setSigned(null); setReloadKey((k) => k + 1); }}>
-              Try again
+              {t("Try again")}
             </Button>
             {canControl && (
               <Button size="sm" onClick={onChangeVideo}>
-                Change video
+                {t("Change video")}
               </Button>
             )}
           </div>
@@ -191,8 +194,8 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-white shadow-lg">
             <Play className="h-7 w-7 translate-x-0.5" aria-hidden />
           </span>
-          <span className="text-sm font-medium">Click to join playback</span>
-          <span className="text-xs text-muted">Your browser needs a click before it can play the video.</span>
+          <span className="text-sm font-medium">{t("Click to join playback")}</span>
+          <span className="text-xs text-muted">{t("Your browser needs a click before it can play the video.")}</span>
         </button>
       )}
 
@@ -216,17 +219,17 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
             className={cn(!canControl && "opacity-70")}
           />
           <div className="mt-2 flex items-center gap-2">
-            <Button size="iconSm" variant="ghost" className="text-white hover:bg-white/10" disabled={!canControl || !handle} onClick={togglePlay} aria-label={isPlaying ? "Pause for everyone" : "Play for everyone"}>
+            <Button size="iconSm" variant="ghost" className="text-white hover:bg-white/10" disabled={!canControl || !handle} onClick={togglePlay} aria-label={isPlaying ? t("Pause for everyone") : "Play for everyone"}>
               {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
             </Button>
             <span className="text-xs tabular-nums text-white/80">
               {formatTime(shown)} / {formatTime(duration)}
             </span>
-            {!canControl && <span className="ml-1 hidden text-[11px] text-white/50 sm:inline">Only the host controls playback</span>}
+            {!canControl && <span className="ml-1 hidden text-[11px] text-white/50 sm:inline">{t("Only the host controls playback")}</span>}
             <div className="ml-auto flex items-center gap-1">
               {canControl && caps.rate && (
                 <select
-                  aria-label="Playback speed for everyone"
+                  aria-label={t("Playback speed for everyone")}
                   value={playback?.rate ?? 1}
                   onChange={(e) => void actions.control({ type: "rate", rate: Number(e.target.value) })}
                   className="h-8 rounded-lg border border-white/10 bg-black/40 px-1.5 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -238,13 +241,13 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
                   ))}
                 </select>
               )}
-              <Button size="iconSm" variant="ghost" className="text-white hover:bg-white/10" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Unmute" : "Mute"}>
+              <Button size="iconSm" variant="ghost" className="text-white hover:bg-white/10" onClick={() => setMuted((m) => !m)} aria-label={muted ? t("Unmute") : t("Mute")}>
                 <VolIcon className="h-5 w-5" />
               </Button>
               <div className="hidden w-20 sm:block">
-                <Slider min={0} max={100} value={[muted ? 0 : Math.round(volume * 100)]} onValueChange={(v) => { setMuted(false); setVolume(v[0] / 100); }} thumbLabel="Volume" />
+                <Slider min={0} max={100} value={[muted ? 0 : Math.round(volume * 100)]} onValueChange={(v) => { setMuted(false); setVolume(v[0] / 100); }} thumbLabel={t("Volume")} />
               </div>
-              <Button size="iconSm" variant="ghost" className="text-white hover:bg-white/10" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit full screen" : "Full screen"}>
+              <Button size="iconSm" variant="ghost" className="text-white hover:bg-white/10" onClick={toggleFullscreen} aria-label={fullscreen ? t("Exit full screen") : t("Full screen")}>
                 {fullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
               </Button>
             </div>
@@ -255,7 +258,6 @@ export function VideoStage({ playback, canControl, serverNow, actions, onChangeV
   );
 }
 
-import { toast } from "sonner";
 function toastError(message: string) {
   toast.error(message);
 }

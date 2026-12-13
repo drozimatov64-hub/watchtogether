@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Check, Copy, Send } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { inviteFriendsAction } from "@/app/actions/rooms";
 import { usePresence } from "@/components/providers/presence";
 import { Avatar } from "@/components/ui/avatar";
@@ -10,8 +10,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { FriendLite } from "@/components/friends/friends-online";
+import { useT } from "@/lib/i18n/client";
 
 export function InviteDialog({ open, onOpenChange, roomId, code, roomName }: { open: boolean; onOpenChange: (o: boolean) => void; roomId: string; code: string; roomName: string }) {
+  const t = useT();
   const { online } = usePresence();
   const [friends, setFriends] = useState<FriendLite[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -38,7 +40,7 @@ export function InviteDialog({ open, onOpenChange, roomId, code, roomName }: { o
       setCopied(kind);
       setTimeout(() => setCopied(null), 1800);
     } catch {
-      toast.error("Couldn't copy. Select the text and copy it manually.");
+      toast.error(t("Couldn't copy. Select the text and copy it manually."));
     }
   }
 
@@ -47,7 +49,7 @@ export function InviteDialog({ open, onOpenChange, roomId, code, roomName }: { o
     const res = await inviteFriendsAction(roomId, [...picked]);
     setSending(false);
     if (res.ok) {
-      toast.success(res.invited === 1 ? "Invitation sent" : `${res.invited} invitations sent`);
+      toast.success(res.invited === 1 ? t("Invitation sent") : t("{n} invitations sent", { n: res.invited }));
       setPicked(new Set());
       onOpenChange(false);
     } else toast.error(res.error ?? "Couldn't send invitations.");
@@ -60,19 +62,19 @@ export function InviteDialog({ open, onOpenChange, roomId, code, roomName }: { o
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Invite to {roomName}</DialogTitle>
-          <DialogDescription>Share the link, or invite friends directly.</DialogDescription>
+          <DialogDescription>{t("Share the link, or invite friends directly.")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
             <div className="flex gap-2">
-              <Input readOnly value={link} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} />
-              <Button variant="secondary" onClick={() => copy("link")} aria-label="Copy invite link">
+              <Input readOnly value={link} aria-label={t("Invite link")} onFocus={(e) => e.currentTarget.select()} />
+              <Button variant="secondary" onClick={() => copy("link")} aria-label={t("Copy invite link")}>
                 {copied === "link" ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
             <p className="mt-2 text-xs text-muted">
               Or share the room code{" "}
-              <button onClick={() => copy("code")} className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[13px] tracking-wider text-fg hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <button onClick={() => copy("code")} className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[13px] tracking-wider text-fg hover:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                 {code}
               </button>{" "}
               {copied === "code" && <span className="text-success">copied</span>}
@@ -80,18 +82,18 @@ export function InviteDialog({ open, onOpenChange, roomId, code, roomName }: { o
           </div>
 
           <div>
-            <p className="mb-2 text-[13px] font-medium">Friends</p>
+            <p className="mb-2 text-[13px] font-medium">{t("Friends")}</p>
             {friends === null ? (
-              <p className="py-4 text-center text-sm text-muted">Loading…</p>
+              <p className="py-4 text-center text-sm text-muted">{t("Loading…")}</p>
             ) : friends.length === 0 ? (
-              <p className="py-4 text-center text-sm text-muted">No friends to invite yet. Add some on the Friends page.</p>
+              <p className="py-4 text-center text-sm text-muted">{t("No friends to invite yet. Add some on the Friends page.")}</p>
             ) : (
               <ul className="max-h-56 space-y-0.5 overflow-y-auto rounded-xl border border-line p-1">
                 {sorted.map((f) => {
                   const on = picked.has(f.id);
                   return (
                     <li key={f.id}>
-                      <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/5">
+                      <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-fg/5">
                         <input
                           type="checkbox"
                           checked={on}
@@ -103,7 +105,7 @@ export function InviteDialog({ open, onOpenChange, roomId, code, roomName }: { o
                               return n;
                             })
                           }
-                          className="h-4 w-4 accent-[#8B7BFF]"
+                          className="h-4 w-4 accent-[rgb(var(--c-accent))]"
                         />
                         <Avatar name={f.display_name} src={f.avatar_url} size={30} online={online.has(f.id)} />
                         <span className="min-w-0 flex-1 truncate text-sm">{f.display_name}</span>

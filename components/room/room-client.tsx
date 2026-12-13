@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Copy, Info, Loader2, Lock, MessageSquare, Mic, Settings2, UserPlus, Users, WifiOff } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { leaveRoomAction } from "@/app/actions/rooms";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -20,8 +20,10 @@ import { FloatingReactions, ReactionBar } from "./reactions";
 import { RoomSettingsDialog } from "./room-settings-dialog";
 import { VideoStage } from "./video-stage";
 import { VoicePanel } from "./voice-panel";
+import { useT } from "@/lib/i18n/client";
 
 export function RoomClient({ roomId, userId }: { roomId: string; userId: string }) {
+  const t = useT();
   const router = useRouter();
   const { state, serverNow, actions } = useRoom(roomId);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -41,16 +43,16 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
 
   // ---- terminal / loading states ----------------------------------------
   if (state.status === "removed" || state.status === "ended" || state.status === "error") {
-    const title = state.status === "removed" ? "You can't be in this room" : state.status === "ended" ? "This room has ended" : "Couldn't open the room";
+    const title = state.status === "removed" ? t("You can't be in this room") : state.status === "ended" ? t("This room has ended") : t("Couldn't open the room");
     return (
       <Centered>
         <h1 className="text-xl font-semibold">{title}</h1>
-        <p className="mt-2 max-w-sm text-sm text-muted">{state.error ?? "Something went wrong."}</p>
+        <p className="mt-2 max-w-sm text-sm text-muted">{t(state.error ?? "Something went wrong.")}</p>
         <div className="mt-6 flex gap-2">
           <Link href="/dashboard" className={buttonVariants({ variant: "secondary" })}>
-            Back to dashboard
+            {t("Back to dashboard")}
           </Link>
-          {state.status === "error" && <Button onClick={() => location.reload()}>Try again</Button>}
+          {state.status === "error" && <Button onClick={() => location.reload()}>{t("Try again")}</Button>}
         </div>
       </Centered>
     );
@@ -61,11 +63,11 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
       <Centered>
         <Loader2 className="h-7 w-7 animate-spin text-muted" aria-hidden />
         <p className="mt-4 text-sm text-muted" role="status">
-          {state.error ? `Can't reach the realtime server: ${state.error}` : "Joining room…"}
+          {state.error ? t("Can't reach the realtime server: {error}", { error: t(state.error) }) : t("Joining room…")}
         </p>
-        {state.error && <p className="mt-1 max-w-xs text-xs text-muted">Still trying. Check your connection if this doesn't clear.</p>}
+        {state.error && <p className="mt-1 max-w-xs text-xs text-muted">{t("Still trying. Check your connection if this doesn't clear.")}</p>}
         <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm", className: "mt-6" })}>
-          Cancel
+          {t("Cancel")}
         </Link>
       </Centered>
     );
@@ -84,29 +86,29 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
     <div className="flex min-h-[100dvh] flex-col">
       {/* top bar */}
       <header className="glass-bar sticky top-0 z-40 flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-5">
-        <Button size="iconSm" variant="ghost" onClick={() => setLeaveOpen(true)} aria-label="Leave room">
+        <Button size="iconSm" variant="ghost" onClick={() => setLeaveOpen(true)} aria-label={t("Leave room")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="min-w-0 flex-1">
           <h1 className="flex items-center gap-2 truncate text-sm font-semibold">
             <span className="truncate">{room.name}</span>
-            {(room.isPrivate || room.hasPassword) && <Lock className="h-3.5 w-3.5 shrink-0 text-muted" aria-label="Private room" />}
+            {(room.isPrivate || room.hasPassword) && <Lock className="h-3.5 w-3.5 shrink-0 text-muted" aria-label={t("Private room")} />}
           </h1>
           <p className="flex items-center gap-2 text-xs text-muted">
             <button
-              onClick={() => { void navigator.clipboard?.writeText(room.code).then(() => toast.success("Room code copied")); }}
+              onClick={() => { void navigator.clipboard?.writeText(room.code).then(() => toast.success(t("Room code copied"))); }}
               className="inline-flex items-center gap-1 rounded font-mono tracking-wider hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              aria-label={`Copy room code ${room.code}`}
+              aria-label={t("Copy room code {code}", { code: room.code })}
             >
               {room.code} <Copy className="h-3 w-3" aria-hidden />
             </button>
             <span aria-hidden>·</span>
-            <span>{online} online</span>
+            <span>{t("{n} online", { n: online })}</span>
           </p>
         </div>
         {state.status === "reconnecting" ? (
           <Badge variant="warn" role="status">
-            <WifiOff className="h-3 w-3" aria-hidden /> Reconnecting…
+            <WifiOff className="h-3 w-3" aria-hidden /> {t("Reconnecting…")}
           </Badge>
         ) : (
           <Badge variant="success" className="hidden sm:inline-flex" role="status">
@@ -114,10 +116,10 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
           </Badge>
         )}
         <Button size="sm" variant="secondary" onClick={() => setInviteOpen(true)}>
-          <UserPlus className="h-4 w-4" /> <span className="hidden sm:inline">Invite</span>
+          <UserPlus className="h-4 w-4" /> <span className="hidden sm:inline">{t("Invite")}</span>
         </Button>
         {you.role === "host" && (
-          <Button size="iconSm" variant="ghost" onClick={() => setSettingsOpen(true)} aria-label="Room settings">
+          <Button size="iconSm" variant="ghost" onClick={() => setSettingsOpen(true)} aria-label={t("Room settings")}>
             <Settings2 className="h-4 w-4" />
           </Button>
         )}
@@ -132,13 +134,13 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-[15px] font-medium">{playback?.videoTitle ?? (playback?.videoSource === "none" ? "Nothing playing" : "Shared video")}</p>
+              <p className="truncate text-[15px] font-medium">{playback?.videoTitle ?? (playback?.videoSource === "none" ? t("Nothing playing") : "Shared video")}</p>
               {playback && playback.videoSource !== "none" && <p className="text-xs text-muted">{sourceLabel(playback.videoSource)}</p>}
             </div>
             <div className="flex items-center gap-2">
               {canControl && (
                 <Button size="sm" variant="secondary" onClick={() => setVideoOpen(true)}>
-                  Change video
+                  {t("Change video")}
                 </Button>
               )}
               <ReactionBar disabled={!canReact || !connected} onReact={(e) => void actions.react(e).then((r) => !r.ok && toast.error(r.message))} />
@@ -150,21 +152,21 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
         <aside className="flex min-h-[420px] flex-col overflow-hidden glass rounded-3xl lg:sticky lg:top-[4.5rem] lg:h-[calc(100dvh-6rem)]">
           <Tabs defaultValue="chat" className="flex min-h-0 flex-1 flex-col">
             <TabsList className="m-2 grid grid-cols-4">
-              <TabsTrigger value="chat" aria-label="Chat">
+              <TabsTrigger value="chat" aria-label={t("Chat")}>
                 <MessageSquare className="h-4 w-4" aria-hidden />
-                <span className="ml-1.5 hidden xl:inline">Chat</span>
+                <span className="ml-1.5 hidden xl:inline">{t("Chat")}</span>
               </TabsTrigger>
-              <TabsTrigger value="people" aria-label="People">
+              <TabsTrigger value="people" aria-label={t("People")}>
                 <Users className="h-4 w-4" aria-hidden />
                 <span className="ml-1.5 hidden xl:inline">{online}</span>
               </TabsTrigger>
-              <TabsTrigger value="voice" aria-label="Voice">
+              <TabsTrigger value="voice" aria-label={t("Voice")}>
                 <Mic className="h-4 w-4" aria-hidden />
-                <span className="ml-1.5 hidden xl:inline">Voice</span>
+                <span className="ml-1.5 hidden xl:inline">{t("Voice")}</span>
               </TabsTrigger>
-              <TabsTrigger value="info" aria-label="Room info">
+              <TabsTrigger value="info" aria-label={t("Room info")}>
                 <Info className="h-4 w-4" aria-hidden />
-                <span className="ml-1.5 hidden xl:inline">Info</span>
+                <span className="ml-1.5 hidden xl:inline">{t("Info")}</span>
               </TabsTrigger>
             </TabsList>
             <TabsContent value="chat" className="mt-0 min-h-0 flex-1">
@@ -173,7 +175,7 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
                 members={members}
                 selfId={userId}
                 canSend={canChat && connected}
-                disabledReason={!connected ? "Reconnecting…" : you.muted ? "You've been muted" : "Chat is turned off for members"}
+                disabledReason={!connected ? t("Reconnecting…") : you.muted ? t("You've been muted") : t("Chat is turned off for members")}
                 typing={state.typing}
                 canDeleteAny={(authorId) => {
                   const author = members.get(authorId);
@@ -195,16 +197,16 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
             </TabsContent>
             <TabsContent value="info" className="mt-0 min-h-0 flex-1 overflow-y-auto">
               <dl className="space-y-4 p-5 text-sm">
-                <Row label="Room">{room.name}</Row>
-                {room.description && <Row label="About">{room.description}</Row>}
-                <Row label="Host">{host?.displayName ?? "Unknown"}</Row>
-                <Row label="Code"><span className="font-mono tracking-wider">{room.code}</span></Row>
-                <Row label="Capacity">{online} / {room.maxParticipants}</Row>
-                <Row label="Access">{room.hasPassword ? "Password protected" : room.isPrivate ? "Private (link or code)" : "Public"}{room.isLocked ? " · Locked" : ""}</Row>
-                <Row label="Members can">
+                <Row label={t("Room")}>{room.name}</Row>
+                {room.description && <Row label={t("About")}>{room.description}</Row>}
+                <Row label={t("Host")}>{host?.displayName ?? "Unknown"}</Row>
+                <Row label={t("Code")}><span className="font-mono tracking-wider">{room.code}</span></Row>
+                <Row label={t("Capacity")}>{online} / {room.maxParticipants}</Row>
+                <Row label={t("Access")}>{room.hasPassword ? t("Password protected") : room.isPrivate ? t("Private (link or code)") : t("Public")}{room.isLocked ? " · Locked" : ""}</Row>
+                <Row label={t("Members can")}>
                   {[room.membersCanControlPlayback && "control playback", room.membersCanChat && "chat", room.membersCanReact && "react"].filter(Boolean).join(", ") || "only watch"}
                 </Row>
-                {state.rttMs !== null && <Row label="Sync">Latency {Math.round(state.rttMs)} ms</Row>}
+                {state.rttMs !== null && <Row label={t("Sync")}>{t("Latency {ms} ms", { ms: Math.round(state.rttMs) })}</Row>}
               </dl>
             </TabsContent>
           </Tabs>
@@ -218,9 +220,9 @@ export function RoomClient({ roomId, userId }: { roomId: string; userId: string 
         open={leaveOpen}
         onOpenChange={setLeaveOpen}
         danger={false}
-        title="Leave this room?"
-        description={you.role === "host" ? "You're the host. Hosting passes to someone still in the room; if nobody is, the room ends." : "You can rejoin later with the link or code, if the room is still open."}
-        confirmLabel="Leave"
+        title={t("Leave this room?")}
+        description={you.role === "host" ? t("You're the host. Hosting passes to someone still in the room; if nobody is, the room ends.") : t("You can rejoin later with the link or code, if the room is still open.")}
+        confirmLabel={t("Leave")}
         onConfirm={leave}
       />
     </div>

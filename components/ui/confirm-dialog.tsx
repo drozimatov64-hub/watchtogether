@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { Button } from "./button";
+import { useT } from "@/lib/i18n/client";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./dialog";
 
 /** Controlled confirmation dialog for destructive actions. */
@@ -9,7 +10,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = "Confirm",
+  confirmLabel,
   danger = true,
   onConfirm,
   children,
@@ -23,6 +24,7 @@ export function ConfirmDialog({
   onConfirm: () => void | Promise<void>;
   children?: ReactNode;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -34,7 +36,7 @@ export function ConfirmDialog({
         {children}
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             variant={danger ? "danger" : "primary"}
@@ -49,7 +51,7 @@ export function ConfirmDialog({
               }
             }}
           >
-            {confirmLabel}
+            {confirmLabel ?? t("Confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -13,8 +13,10 @@ import { useStorageUpload } from "@/hooks/use-storage-upload";
 import { parseVideoUrl } from "@/lib/shared/video";
 import { cn } from "@/lib/utils";
 import type { FormState } from "@/lib/validation";
+import { useT, Tr } from "@/lib/i18n/client";
 
 export function CreateRoomForm() {
+  const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(createRoomAction, {});
   const [visibility, setVisibility] = useState<"public" | "private">("public");
   const [max, setMax] = useState(10);
@@ -34,7 +36,7 @@ export function CreateRoomForm() {
     <form action={action} className="space-y-8" noValidate>
       {state.error && (
         <p role="alert" className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-3 text-[13px] text-danger">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {state.error}
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> <Tr>{state.error}</Tr>
         </p>
       )}
       <input type="hidden" name="coverUrl" value={coverUrl} />
@@ -43,19 +45,19 @@ export function CreateRoomForm() {
       <input type="hidden" name="visibility" value={visibility} />
       <input type="hidden" name="maxParticipants" value={max} />
 
-      <Section title="Basics">
-        <Field id="name" label="Room name" required maxLength={80} placeholder="Friday movie night" error={state.fieldErrors?.name} />
+      <Section title={t("Basics")}>
+        <Field id="name" label={t("Room name")} required maxLength={80} placeholder={t("Friday movie night")} error={state.fieldErrors?.name} />
         <div>
-          <Label htmlFor="description">Description</Label>
-          <Textarea id="description" name="description" maxLength={500} placeholder="What are we watching?" />
+          <Label htmlFor="description">{t("Description")}</Label>
+          <Textarea id="description" name="description" maxLength={500} placeholder={t("What are we watching?")} />
           <FieldError message={state.fieldErrors?.description} />
         </div>
         <div>
-          <Label>Cover image</Label>
+          <Label>{t("Cover image")}</Label>
           <div className="flex items-center gap-4">
             <div className="relative flex h-20 w-36 items-center justify-center overflow-hidden rounded-xl border border-dashed border-line bg-surface">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {coverUrl ? <img src={coverUrl} alt="Room cover preview" className="h-full w-full object-cover" /> : <ImagePlus className="h-5 w-5 text-muted" aria-hidden />}
+              {coverUrl ? <img src={coverUrl} alt={t("Room cover preview")} className="h-full w-full object-cover" /> : <ImagePlus className="h-5 w-5 text-muted" aria-hidden />}
             </div>
             <div className="space-y-2">
               <input
@@ -63,7 +65,7 @@ export function CreateRoomForm() {
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 className="sr-only"
-                aria-label="Upload cover image"
+                aria-label={t("Upload cover image")}
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
                   if (!f) return;
@@ -74,11 +76,11 @@ export function CreateRoomForm() {
               />
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" loading={cover.busy} onClick={() => coverInput.current?.click()}>
-                  {coverUrl ? "Replace" : "Upload"}
+                  {coverUrl ? t("Replace") : t("Upload")}
                 </Button>
                 {coverUrl && (
                   <Button size="sm" variant="ghost" onClick={() => setCoverUrl("")}>
-                    Remove
+                    {t("Remove")}
                   </Button>
                 )}
               </div>
@@ -89,8 +91,8 @@ export function CreateRoomForm() {
         </div>
       </Section>
 
-      <Section title="Privacy">
-        <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Visibility">
+      <Section title={t("Privacy")}>
+        <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("Visibility")}>
           {(
             [
               ["public", "Public", "Listed in Discover. Anyone signed in can join.", Globe],
@@ -105,39 +107,39 @@ export function CreateRoomForm() {
               onClick={() => setVisibility(value)}
               className={cn(
                 "rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                visibility === value ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-[#3A3F5E]",
+                visibility === value ? "border-accent bg-accent/15" : "border-line bg-surface hover:border-fg/30",
               )}
             >
-              <Icon className="h-4 w-4 text-[#B8ADFF]" aria-hidden />
-              <p className="mt-2 text-sm font-medium">{title}</p>
-              <p className="mt-1 text-[13px] text-muted">{body}</p>
+              <Icon className="h-4 w-4 text-accent-light" aria-hidden />
+              <p className="mt-2 text-sm font-medium">{t(title)}</p>
+              <p className="mt-1 text-[13px] text-muted">{t(body)}</p>
             </button>
           ))}
         </div>
-        <Field id="password" label="Password (optional)" type="password" autoComplete="new-password" maxLength={72} hint="People with the link will also need this password." error={state.fieldErrors?.password} />
+        <Field id="password" label={t("Password (optional)")} type="password" autoComplete="new-password" maxLength={72} hint={t("People with the link will also need this password.")} error={state.fieldErrors?.password} />
         <div>
           <Label htmlFor="max-slider">
             Maximum participants: <span className="font-semibold tabular-nums">{max}</span>
           </Label>
-          <Slider id="max-slider" min={2} max={50} step={1} value={[max]} onValueChange={(v) => setMax(v[0])} thumbLabel="Maximum participants" />
+          <Slider id="max-slider" min={2} max={50} step={1} value={[max]} onValueChange={(v) => setMax(v[0])} thumbLabel={t("Maximum participants")} />
         </div>
       </Section>
 
-      <Section title="Video" hint="You can also choose or change the video later from inside the room.">
+      <Section title={t("Video")} hint={t("You can also choose or change the video later from inside the room.")}>
         <Tabs value={sourceTab} onValueChange={setSourceTab}>
           <TabsList className="w-full sm:w-auto">
             <TabsTrigger value="link">
-              <Link2 className="h-3.5 w-3.5" /> Link
+              <Link2 className="h-3.5 w-3.5" /> {t("Link")}
             </TabsTrigger>
             <TabsTrigger value="upload">
-              <Upload className="h-3.5 w-3.5" /> Upload
+              <Upload className="h-3.5 w-3.5" /> {t("Upload")}
             </TabsTrigger>
             <TabsTrigger value="later">
-              <Film className="h-3.5 w-3.5" /> Choose later
+              <Film className="h-3.5 w-3.5" /> {t("Choose later")}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="link" className="mt-4 space-y-2">
-            <Label htmlFor="video-link">YouTube link or direct MP4/WebM URL</Label>
+            <Label htmlFor="video-link">{t("YouTube link or direct MP4/WebM URL")}</Label>
             <input
               id="video-link"
               value={videoUrl}
@@ -150,11 +152,11 @@ export function CreateRoomForm() {
             {parsed &&
               (parsed.ok ? (
                 <p className="flex items-center gap-2 text-[13px] text-success">
-                  <CheckCircle2 className="h-4 w-4" aria-hidden /> {parsed.source === "youtube" ? "YouTube video detected" : "Direct video link"} <Badge variant="success">Supported</Badge>
+                  <CheckCircle2 className="h-4 w-4" aria-hidden /> {parsed.source === "youtube" ? t("YouTube video detected") : t("Direct video link")} <Badge variant="success">{t("Supported")}</Badge>
                 </p>
               ) : (
                 <p role="alert" className="flex items-start gap-2 text-[13px] text-danger">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {parsed.message}
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> <Tr>{parsed.message}</Tr>
                 </p>
               ))}
             <FieldError message={state.fieldErrors?.videoUrl} />
@@ -165,7 +167,7 @@ export function CreateRoomForm() {
               type="file"
               accept="video/mp4,video/webm"
               className="sr-only"
-              aria-label="Upload video file"
+              aria-label={t("Upload video file")}
               onChange={async (e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;
@@ -180,17 +182,17 @@ export function CreateRoomForm() {
             <div className="flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface p-4">
               <Upload className="h-5 w-5 text-muted" aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm">{uploadName || "No file selected"}</p>
-                <p className="text-xs text-muted">{media.hint}. Only upload videos you're authorized to share.</p>
+                <p className="truncate text-sm">{uploadName || t("No file selected")}</p>
+                <p className="text-xs text-muted">{t(media.hint)}. {t("Only upload videos you're authorized to share.")}</p>
               </div>
               <Button size="sm" variant="secondary" loading={media.busy} onClick={() => mediaInput.current?.click()}>
-                {uploadPath ? "Replace" : "Choose file"}
+                {uploadPath ? t("Replace") : t("Choose file")}
               </Button>
               {uploadPath && (
                 <Button
                   size="iconSm"
                   variant="ghost"
-                  aria-label="Remove uploaded video"
+                  aria-label={t("Remove uploaded video")}
                   onClick={() => {
                     setUploadPath("");
                     setUploadName("");
@@ -203,21 +205,21 @@ export function CreateRoomForm() {
             <FieldError message={media.error ?? state.fieldErrors?.videoUrl} />
           </TabsContent>
           <TabsContent value="later" className="mt-4 text-sm text-muted">
-            You'll pick a video once you're inside the room.
+            {t("You'll pick a video once you're inside the room.")}
           </TabsContent>
         </Tabs>
-        <p className="text-xs text-muted">Netflix, Disney+ and other DRM-protected services aren't supported.</p>
+        <p className="text-xs text-muted">{t("Netflix, Disney+ and other DRM-protected services aren't supported.")}</p>
       </Section>
 
-      <Section title="Permissions" hint="You're always the host. Moderators can be assigned later.">
-        <Toggle name="membersCanChat" label="Members can chat" defaultChecked />
-        <Toggle name="membersCanReact" label="Members can send reactions" defaultChecked />
-        <Toggle name="membersCanControlPlayback" label="Members can control playback" hint="Off: only you (and anyone you transfer host to) can play, pause and seek." />
+      <Section title={t("Permissions")} hint={t("You're always the host. Moderators can be assigned later.")}>
+        <Toggle name="membersCanChat" label={t("Members can chat")} defaultChecked />
+        <Toggle name="membersCanReact" label={t("Members can send reactions")} defaultChecked />
+        <Toggle name="membersCanControlPlayback" label={t("Members can control playback")} hint={t("Off: only you (and anyone you transfer host to) can play, pause and seek.")} />
       </Section>
 
       <div className="flex justify-end gap-3 border-t border-line pt-6">
         <Button type="submit" size="lg" loading={pending} disabled={media.busy || cover.busy}>
-          Create room
+          {t("Create room")}
         </Button>
       </div>
     </form>

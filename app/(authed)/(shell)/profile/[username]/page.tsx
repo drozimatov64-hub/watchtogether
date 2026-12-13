@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { requireUser } from "@/lib/server/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { usernameSchema } from "@/lib/validation";
+import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 }
 
 export default async function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
+  const t = await getT();
   const me = await requireUser();
   const { username: raw } = await params;
   const parsed = usernameSchema.safeParse(decodeURIComponent(raw));
@@ -52,13 +54,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
             </>
           ) : (
             <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted">
-              <Lock className="h-4 w-4" aria-hidden /> This profile is visible to friends only.
+              <Lock className="h-4 w-4" aria-hidden /> {t("This profile is visible to friends only.")}
             </p>
           )}
           <div className="mt-6">
             {isSelf ? (
               <Link href="/settings" className={buttonVariants({ variant: "secondary" })}>
-                Edit profile
+                {t("Edit profile")}
               </Link>
             ) : (
               <FriendAction username={profile.username} status={status as "none" | "friends" | "sent" | "received"} friendshipId={fs?.id} />

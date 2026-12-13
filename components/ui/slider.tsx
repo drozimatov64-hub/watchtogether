@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> & { thumbLabel?: string }>(
   ({ className, thumbLabel, ...props }, ref) => (
     <SliderPrimitive.Root ref={ref} className={cn("group relative flex h-5 w-full touch-none select-none items-center", className)} {...props}>
-      <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-white/15 transition-[height] group-hover:h-1.5">
+      <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-fg/15 transition-[height] group-hover:h-1.5">
         <SliderPrimitive.Range className="absolute h-full bg-accent" />
       </SliderPrimitive.Track>
       {(props.value ?? props.defaultValue ?? [0]).map((_, i) => (

@@ -1,8 +1,9 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Tr } from "@/lib/i18n/client";
 
 const base =
-  "w-full rounded-xl border border-white/15 bg-white/[0.06] px-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md text-sm text-fg placeholder:text-muted/60 transition-colors focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger";
+  "w-full rounded-xl border border-fg/15 bg-fg/[0.06] px-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md text-sm text-fg placeholder:text-muted/60 transition-colors focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className, type = "text", ...props }, ref) => (
   <input ref={ref} type={type} className={cn(base, "h-10", className)} {...props} />
@@ -22,7 +23,7 @@ export function FieldError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
     <p role="alert" className="mt-1.5 text-[13px] text-danger">
-      {message}
+      <Tr>{message}</Tr>
     </p>
   );
 }

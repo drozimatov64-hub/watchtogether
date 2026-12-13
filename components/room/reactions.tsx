@@ -3,17 +3,19 @@ import { REACTION_EMOJIS } from "@/lib/shared/protocol";
 import type { FloatingReaction } from "@/hooks/use-room";
 import type { MemberView } from "@/lib/shared/protocol";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 export function ReactionBar({ disabled, onReact, className }: { disabled: boolean; onReact: (emoji: string) => void; className?: string }) {
+  const t = useT();
   return (
-    <div className={cn("flex flex-wrap items-center gap-1", className)} role="group" aria-label="Send a reaction">
+    <div className={cn("flex flex-wrap items-center gap-1", className)} role="group" aria-label={t("Send a reaction")}>
       {REACTION_EMOJIS.map((e) => (
         <button
           key={e}
           disabled={disabled}
           onClick={() => onReact(e)}
           aria-label={`React ${e}`}
-          className="flex h-9 w-9 items-center justify-center rounded-xl text-lg transition-transform hover:scale-110 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+          className="flex h-9 w-9 items-center justify-center rounded-xl text-lg transition-transform hover:scale-110 hover:bg-fg/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95 disabled:pointer-events-none disabled:opacity-40"
         >
           {e}
         </button>

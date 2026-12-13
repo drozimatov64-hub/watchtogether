@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { PlayerEvents, PlayerHandle } from "./types";
+import { useT } from "@/lib/i18n/client";
 
 export function HtmlPlayer({ src, events, volume, muted }: { src: string; events: PlayerEvents; volume: number; muted: boolean }) {
+  const t = useT();
   const ref = useRef<HTMLVideoElement>(null);
   const evRef = useRef(events);
   evRef.current = events;
@@ -87,5 +89,5 @@ export function HtmlPlayer({ src, events, volume, muted }: { src: string; events
     if (ref.current) ref.current.muted = muted;
   }, [muted]);
 
-  return <video ref={ref} src={src} playsInline preload="auto" disablePictureInPicture={false} className="h-full w-full bg-black object-contain" aria-label="Shared video" />;
+  return <video ref={ref} src={src} playsInline preload="auto" disablePictureInPicture={false} className="h-full w-full bg-black object-contain" aria-label={t("Shared video")} />;
 }
