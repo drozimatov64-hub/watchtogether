@@ -2,8 +2,23 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { adminConfigured, supabaseAdmin } from "@/lib/supabase/admin";
+import { headers } from "next/headers";
 import { appUrl } from "@/lib/utils";
 import { emailSchema, loginSchema, passwordSchema, registerSchema, safeNext, zodFieldErrors, type FormState } from "@/lib/validation";
+
+// Origin of the site the user is actually on (Railway sets x-forwarded-*), so confirmation and
+// reset links never depend on a build-time env var that may still say localhost.
+async function siteOrigin(): Promise<string> {
+  try {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    if (host && !/^(localhost|127\.0\.0\.1)/.test(host)) {
+      const proto = h.get("x-forwarded-proto") ?? "https";
+      return `${proto.split(",")[0]}://${host}`;
+    }
+  } catch {}
+  return appUrl();
+}
 
 export async function signInAction(_: FormState, formData: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse({ identifier: formData.get("identifier"), password: formData.get("password") });
@@ -51,7 +66,7 @@ export async function signUpAction(_: FormState, formData: FormData): Promise<Fo
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${appUrl()}/auth/callback?next=/dashboard`, data: { username, display_name: displayName } },
+    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback?next=/dashboard`, data: { username, display_name: displayName } },
   });
   if (error) {
     if (/registered|already/i.test(error.message)) return { error: "An account with this email already exists. Try signing in." };
@@ -75,7 +90,7 @@ export async function requestPasswordResetAction(_: FormState, formData: FormDat
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return { fieldErrors: { email: "Enter a valid email address" } };
   const supabase = await supabaseServer();
-  await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${appUrl()}/auth/callback?next=/reset-password` });
+  await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password` });
   // Same response whether or not the account exists (no account enumeration).
   return { ok: true, message: "If an account exists for that email, a reset link is on its way." };
 }
