@@ -3,7 +3,7 @@ import { RowAction } from "@/components/admin/row-action";
 import { requireAdminPage } from "@/lib/server/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { timeAgo } from "@/lib/utils";
-import { setBanAction } from "../actions";
+import { deleteUserAction, setBanAction } from "../actions";
 import Link from "next/link";
 
 export const metadata = { title: "Admin · Users" };
@@ -58,13 +58,14 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                   <td className="px-4 py-3 text-muted">{providers}</td>
                   <td className="px-4 py-3 text-muted">{timeAgo(u.created_at)}</td>
                   <td className="px-4 py-3 text-muted">{p?.last_seen_at ? timeAgo(p.last_seen_at) : u.last_sign_in_at ? timeAgo(u.last_sign_in_at) : "never"}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="flex justify-end gap-2 px-4 py-3 text-right">
                     <RowAction
                       label={banned ? "Unban" : "Ban"}
                       variant={banned ? "secondary" : "danger"}
                       confirm={banned ? `Unban ${u.email}?` : `Ban ${u.email}? They won't be able to sign in.`}
                       run={setBanAction.bind(null, u.id, !banned)}
                     />
+                    <RowAction label="Delete" variant="danger" confirm={`Permanently delete ${u.email} and all their data? This can't be undone.`} run={deleteUserAction.bind(null, u.id)} />
                   </td>
                 </tr>
               );

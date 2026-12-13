@@ -26,3 +26,15 @@ export async function setBanAction(userId: string, banned: boolean): Promise<{ o
   revalidatePath("/admin/users");
   return { ok: true };
 }
+
+export async function deleteUserAction(userId: string): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getAdmin();
+  if (!admin) return { ok: false, error: "Not allowed." };
+  if (!UUID.test(userId)) return { ok: false, error: "Invalid user." };
+  if (userId === admin.id) return { ok: false, error: "You can't delete yourself." };
+  const { error } = await supabaseAdmin().auth.admin.deleteUser(userId);
+  if (error) return { ok: false, error: "Couldn't delete the user." };
+  revalidatePath("/admin/users");
+  revalidatePath("/admin");
+  return { ok: true };
+}

@@ -13,7 +13,8 @@ export default async function AdminOverview() {
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const count = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
   const head = { count: "exact" as const, head: true };
-  const [users, newDay, newWeek, rooms, activeRooms, messages, online, recent, liveRooms] = await Promise.all([
+  const since14 = new Date(Date.now() - 13 * 86_400_000).toISOString().slice(0, 10);
+  const [users, newDay, newWeek, rooms, activeRooms, messages, online, recent, liveRooms, signups, roomsMade] = await Promise.all([
     count(db.from("profiles").select("id", head)),
     count(db.from("profiles").select("id", head).gte("created_at", dayAgo)),
     count(db.from("profiles").select("id", head).gte("created_at", weekAgo)),
@@ -23,7 +24,12 @@ export default async function AdminOverview() {
     count(db.from("profiles").select("id", head).gte("last_seen_at", new Date(Date.now() - 5 * 60_000).toISOString())),
     db.from("profiles").select("id, username, display_name, created_at").order("created_at", { ascending: false }).limit(8),
     db.from("rooms").select("id, name, code, participant_count, is_private, created_at").eq("status", "active").order("created_at", { ascending: false }).limit(8),
+    db.from("profiles").select("created_at").gte("created_at", since14),
+    db.from("rooms").select("created_at").gte("created_at", since14),
   ]);
+  const days = Array.from({ length: 14 }, (_, i) => new Date(Date.now() - (13 - i) * 86_400_000).toISOString().slice(0, 10));
+  const tally = (rows: { created_at: string }[] | null) => days.map((d) => (rows ?? []).filter((r) => r.created_at.slice(0, 10) === d).length);
+  const series: [string, number[]][] = [["New users per day", tally(signups.data)], ["Rooms created per day", tally(roomsMade.data)]];
 
   const stats: [string, number, string?][] = [
     ["Users", users, `${newDay} today · ${newWeek} this week`],
@@ -45,6 +51,26 @@ export default async function AdminOverview() {
             </CardContent>
           </Card>
         ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {series.map(([title, vals]) => {
+          const max = Math.max(1, ...vals);
+          return (
+            <Card key={title}>
+              <CardHeader><CardTitle>{title}</CardTitle><span className="text-xs text-muted">last 14 days · {vals.reduce((a, b) => a + b, 0)} total</span></CardHeader>
+              <CardContent>
+                <div className="flex h-28 items-end gap-1.5" role="img" aria-label={`${title}: ${vals.join(", ")}`}>
+                  {vals.map((v, i) => (
+                    <div key={days[i]} className="group relative flex h-full flex-1 items-end" title={`${days[i]}: ${v}`}>
+                      <div className="w-full rounded-t-md bg-accent/70 transition-colors group-hover:bg-accent" style={{ height: `${Math.max(v ? 8 : 2, (v / max) * 100)}%` }} />
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2 flex justify-between text-[11px] text-muted"><span>{days[0].slice(5)}</span><span>max {max}</span><span>{days[13].slice(5)}</span></div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
