@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/", "/features", "/about", "/login", "/register", "/forgot-password", "/reset-password", "/auth/callback", "/auth/confirm"];
+const PUBLIC_PATHS = ["/", "/features", "/about", "/login", "/register", "/forgot-password", "/reset-password", "/auth/callback", "/auth/confirm", "/admin/login"];
 const GUEST_ONLY = ["/login", "/register", "/forgot-password"];
 
 function isPublic(pathname: string) {
@@ -10,6 +10,7 @@ function isPublic(pathname: string) {
 
 /** Refreshes the session cookie and redirects unauthenticated users away from protected routes. */
 export async function updateSession(request: NextRequest) {
+  request.headers.set("x-pathname", request.nextUrl.pathname);
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -31,6 +32,11 @@ export async function updateSession(request: NextRequest) {
 
   if (!user && !isPublic(pathname)) {
     const url = request.nextUrl.clone();
+    if (pathname.startsWith("/admin")) {
+      url.pathname = "/admin/login";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
     url.pathname = "/login";
     url.search = "";
     url.searchParams.set("next", pathname + request.nextUrl.search);

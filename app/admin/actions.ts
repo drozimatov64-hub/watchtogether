@@ -1,0 +1,28 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { getAdmin } from "@/lib/server/admin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function endRoomAction(roomId: string): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getAdmin();
+  if (!admin) return { ok: false, error: "Not allowed." };
+  if (!UUID.test(roomId)) return { ok: false, error: "Invalid room." };
+  const { error } = await supabaseAdmin().from("rooms").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", roomId).eq("status", "active");
+  if (error) return { ok: false, error: "Couldn't end the room." };
+  revalidatePath("/admin/rooms");
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
+export async function setBanAction(userId: string, banned: boolean): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getAdmin();
+  if (!admin) return { ok: false, error: "Not allowed." };
+  if (!UUID.test(userId)) return { ok: false, error: "Invalid user." };
+  if (userId === admin.id) return { ok: false, error: "You can't ban yourself." };
+  const { error } = await supabaseAdmin().auth.admin.updateUserById(userId, { ban_duration: banned ? "876000h" : "none" });
+  if (error) return { ok: false, error: "Couldn't update the user." };
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
