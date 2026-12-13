@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { publicOrigin } from "@/lib/server/origin";
+
 const PUBLIC_PATHS = ["/", "/features", "/about", "/login", "/register", "/forgot-password", "/reset-password", "/auth/callback", "/auth/confirm", "/admin/login"];
 const GUEST_ONLY = ["/login", "/register", "/forgot-password"];
 
@@ -35,18 +37,18 @@ export async function updateSession(request: NextRequest) {
     if (pathname.startsWith("/admin")) {
       url.pathname = "/admin/login";
       url.search = "";
-      return NextResponse.redirect(url);
+      return NextResponse.redirect(new URL(`${url.pathname}${url.search}`, publicOrigin(request)));
     }
     url.pathname = "/login";
     url.search = "";
     url.searchParams.set("next", pathname + request.nextUrl.search);
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(new URL(`${url.pathname}${url.search}`, publicOrigin(request)));
   }
   if (user && GUEST_ONLY.includes(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(new URL(`${url.pathname}${url.search}`, publicOrigin(request)));
   }
   return response;
 }
